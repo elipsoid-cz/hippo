@@ -59,6 +59,10 @@
         .menu-btn .best { margin-top: 0.5rem; font-size: 0.85rem; color: var(--accent); font-weight: 600; }
         .menu-btn.full { border-color: var(--accent); background: #faf5ff; }
         .menu-btn.mistakes { border-color: var(--error); background: #fff5f5; }
+        .menu-btn .done-row { margin-top: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+        .menu-btn .done-bar { height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; margin-bottom: 3px; }
+        .menu-btn .done-bar div { height: 100%; background: var(--success); }
+        .menu-btn.bonus { border-style: dashed; border-color: #f59e0b; background: #fffbeb; }
         .menu-btn:disabled { opacity: 0.45; cursor: default; transform: none; box-shadow: none; }
         .menu-title { font-size: 1.1rem; margin: 0 0 12px; }
 
@@ -210,16 +214,26 @@
                     <li><b>have / has</b> + past participle (3rd form): <i>I <b>have seen</b>, she <b>has eaten</b></i></li>
                     <li>he / she / it → <b>has</b>, everyone else → <b>have</b></li>
                     <li>Negative: <i>I <b>haven't</b> finished</i> · Question: <i><b>Have</b> you <b>ever</b> been…?</i></li>
+                    <li><b>ever, never, always, already, just</b> go <u>between</u> have/has and the 3rd form: <i>I have <b>always</b> eaten ice cream.</i></li>
+                    <li><b>yet</b> goes at the <u>end</u> (negatives and questions): <i>I haven't finished <b>yet</b>.</i></li>
+                    <li><b>since</b> + a point in time (since 2020) · <b>for</b> + a length of time (for five years)</li>
                 </ul>
 
                 <h4>Present perfect or past simple?</h4>
                 <table>
                     <tr><th>Past simple (we say when)</th><th>Present perfect (when is not important)</th></tr>
                     <tr><td>yesterday, last week, last summer, two days <b>ago</b>, in 2020, when…?</td>
-                        <td>ever, never, already, yet, just, since, for</td></tr>
+                        <td>ever, never, always, already, just, yet, since, for, before</td></tr>
                     <tr><td><i>I <b>went</b> to London last summer.</i></td><td><i>I <b>have been</b> to London.</i></td></tr>
                 </table>
                 <p style="margin-top:8px">“Have you ever…?” is present perfect. When you say <b>when</b> it happened, switch to past simple: <i>Yes, I <b>went</b> there last summer.</i></p>
+
+                <h4>⭐ Bonus: Present perfect continuous</h4>
+                <ul>
+                    <li><b>have / has + been + verb-ing</b>: <i>I <b>have been standing</b> here for ten minutes.</i></li>
+                    <li>It started in the past and is still happening now.</li>
+                    <li>Negative: <i>I <b>haven't been</b> learning guitar.</i> · Question: <i><b>Have</b> you <b>been</b> learning guitar?</i></li>
+                </ul>
 
                 <p style="margin-top:12px">All irregular verbs and words to learn are in <b>📖 Learn list</b> above.</p>
             </details>
@@ -294,6 +308,7 @@
     var TEST_DATE = new Date(2026, 11, 1); // 1. 12. 2026
     var MISTAKES_KEY = 'hippo-test-2026-12-01-mistakes';
     var BEST_KEY = 'hippo-test-2026-12-01-best';
+    var DONE_KEY = 'hippo-test-2026-12-01-done'; // otázky aspoň jednou zodpovězené správně
 
     // ── Slovesa: [základ, past simple, past participle] ──────────────
     var VERBS = [
@@ -316,8 +331,9 @@
     var SECTIONS = {
         A: { name: 'much / many / enough', icon: '🥛', desc: 'Countable or uncountable? Too much, too many, enough, not enough.' },
         B: { name: 'Past simple', icon: '⏮️', desc: 'Irregular verbs, questions with did, negatives with didn\'t.' },
-        C: { name: 'Present perfect', icon: '✅', desc: 'have / has + 3rd form. ever, never, already, yet, just.' },
-        D: { name: 'Present perfect or past simple?', icon: '⚖️', desc: 'yesterday, ago, last week… or ever, never, yet?' }
+        C: { name: 'Present perfect', icon: '✅', desc: 'have / has + 3rd form. ever, never, always, already, just, yet, since, for.' },
+        D: { name: 'Present perfect or past simple?', icon: '⚖️', desc: 'yesterday, ago, last week… or ever, never, yet?' },
+        E: { name: 'Bonus: Present perfect continuous', icon: '⭐', desc: 'have / has + been + -ing. Extra, not in the full test.', bonus: true }
     };
 
     var MMO = ['too many', 'too much', 'enough', 'not enough'];
@@ -425,7 +441,15 @@
         { id: 'c14', s: 'C', q: 'Tom has lived here ___ 2019.', opts: ['since', 'for', 'ago'], a: 0, tip: '<b>since</b> + a point in time (2019, Monday, Christmas)' },
         { id: 'c15', s: 'C', q: 'I have known her ___ five years.', opts: ['since', 'for', 'ago'], a: 1, tip: '<b>for</b> + a length of time (five years, two weeks)' },
         { id: 'c16', s: 'C', q: 'My friends ___ arrived.', opts: ['has just', 'have just', 'just have'], a: 1, tip: 'my friends = they → <b>have just</b> arrived' },
-        { id: 'c17', s: 'C', q: 'He hasn\'t ___ his room yet.', opts: ['clean', 'cleaned', 'cleaning'], a: 1, tip: 'have/has + past participle → <b>cleaned</b>' }
+        { id: 'c17', s: 'C', q: 'He hasn\'t ___ his room yet.', opts: ['clean', 'cleaned', 'cleaning'], a: 1, tip: 'have/has + past participle → <b>cleaned</b>' },
+        { id: 'c18', s: 'C', q: 'I have ___ loved chocolate. I eat it every day!', opts: ['always', 'yet', 'ago'], a: 0, tip: '<b>always</b> = all the time until now' },
+        { id: 'c19', s: 'C', q: 'Where does <b>always</b> go? “She has wanted a dog.”', opts: ['She always has wanted a dog.', 'She has always wanted a dog.', 'She has wanted always a dog.'], a: 1, tip: '<b>always</b> goes <u>between</u> has/have and the 3rd form' },
+        { id: 'c20', s: 'C', type: 'type', instr: 'Fill in the present perfect.', q: 'My grandpa <span class="blank">___</span> (always / live) in this village.', a: ['has always lived'], tip: 'my grandpa = he → <b>has always lived</b>' },
+        { id: 'c21', s: 'C', type: 'type', instr: 'Fill in the present perfect.', q: 'We <span class="blank">___</span> (always / be) best friends.', a: ['have always been'], tip: 'be → was/were → <b>been</b>: <b>have always been</b>' },
+        { id: 'c22', s: 'C', q: 'I ___ ice cream before.', opts: ['have eaten', 'have ate', 'has eaten'], a: 0, tip: 'I → have + 3rd form: eat → ate → <b>eaten</b>. <b>before</b> = at some time until now' },
+        { id: 'c23', s: 'C', q: 'Have you ever ___ to London?', opts: ['went', 'been', 'be'], a: 1, tip: 'be → was/were → <b>been</b>. <i>Have you ever been…?</i> = Byl jsi někdy…?' },
+        { id: 'c24', s: 'C', q: 'Where does <b>already</b> go? “I have done it.”', opts: ['I have already done it.', 'I have done it already yet.', 'I already have done it.'], a: 0, tip: '<b>already, just, ever, never, always</b> go <u>between</u> have/has and the 3rd form' },
+        { id: 'c25', s: 'C', q: 'Where does <b>yet</b> go? “I haven\'t finished.”', opts: ['I haven\'t yet finished.', 'I yet haven\'t finished.', 'I haven\'t finished yet.'], a: 2, tip: '<b>yet</b> goes at the <u>end</u> of a negative or a question' }
     );
 
     // D — PP vs PS
@@ -448,9 +472,12 @@
     PSPP('d14', 'My mum ___ me a present last week.', 'gave', 'has given', 0, '<b>last week</b> → past simple');
     PSPP('d15', 'I ___ my homework yet.', 'didn\'t finish', 'haven\'t finished', 1, '<b>yet</b> → present perfect');
     PSPP('d16', 'Emma ___ a beautiful picture. Look at it!', 'drew', 'has drawn', 1, 'We see the picture now and we don\'t say when → present perfect');
+    PSPP('d17', 'I ___ this song. It\'s my favourite!', 'always liked', 'have always liked', 1, '<b>always</b> (until now) → present perfect');
+    PSPP('d18', 'Did you do your homework? — Yes, I ___.', 'did', 'have', 0, 'The question is past simple (<b>Did…?</b>) → answer <b>Yes, I did.</b>');
+    PSPP('d19', 'Have you done your homework? — Yes, I ___ it.', 'did', 'have done', 1, 'The question is present perfect and says no time → <b>Yes, I\'ve done it.</b>');
     // D — signální slova
     var SIGNALS = [['yesterday', 0], ['last week', 0], ['two days ago', 0], ['in 2020', 0], ['When…?', 0], ['last summer', 0],
-     ['ever', 1], ['never', 1], ['yet', 1], ['already', 1], ['just', 1], ['since Monday', 1], ['for three years', 1]];
+     ['ever', 1], ['never', 1], ['yet', 1], ['already', 1], ['just', 1], ['since Monday', 1], ['for three years', 1], ['always', 1], ['before', 1]];
     SIGNALS.forEach(function (w, i) {
         Q.push({
             id: 'ds' + i, s: 'D', instr: 'Which tense goes with this word?', q: '<b>' + w[0] + '</b>',
@@ -458,6 +485,25 @@
             tip: w[1] ? 'It doesn\'t say an exact time in the past → <b>present perfect</b>' : 'It says exactly when → <b>past simple</b>'
         });
     });
+
+    // E — bonus: present perfect continuous
+    var PPC = 'Fill in the present perfect continuous.';
+    Q.push(
+        { id: 'e1', s: 'E', type: 'type', instr: PPC, q: 'I <span class="blank">___</span> (wait) here for ten minutes.', a: ['have been waiting'], tip: 'have + been + verb-ing → <b>have been waiting</b>' },
+        { id: 'e2', s: 'E', type: 'type', instr: PPC, q: 'She <span class="blank">___</span> (learn) English since 2022.', a: ['has been learning'], tip: 'she → <b>has been learning</b>' },
+        { id: 'e3', s: 'E', type: 'type', instr: PPC, q: 'They <span class="blank">___</span> (play) football all afternoon.', a: ['have been playing'], tip: 'they → <b>have been playing</b>' },
+        { id: 'e4', s: 'E', type: 'type', instr: PPC, q: 'I\'m tired. I <span class="blank">___</span> (run).', a: ['have been running'], tip: 'run → running (double n): <b>have been running</b>' },
+        { id: 'e5', s: 'E', type: 'type', instr: PPC, q: 'I <span class="blank">___</span> (not / sleep) well this week.', a: ['have not been sleeping'], tip: 'Negative: <b>haven\'t been sleeping</b>' },
+        { id: 'e6', s: 'E', type: 'type', instr: 'Make a question.', q: 'You have been learning guitar.', a: ['have you been learning guitar'], tip: 'Question: <b>Have</b> + person + been + -ing → <b>Have you been learning guitar?</b>' },
+        { id: 'e7', s: 'E', type: 'type', instr: 'Make it negative.', q: 'I have been learning guitar.', a: ['i have not been learning guitar'], tip: '<b>I haven\'t been learning guitar.</b>' },
+        { id: 'e8', s: 'E', q: '___ you been learning guitar?', opts: ['Have', 'Has', 'Are'], a: 0, tip: 'you → <b>Have</b> you been…?' },
+        { id: 'e9', s: 'E', q: 'It ___ raining since the morning.', opts: ['have been', 'has been', 'is been'], a: 1, tip: 'it → <b>has been</b> raining' },
+        { id: 'e10', s: 'E', q: 'I have been ___ here for the past ten minutes.', opts: ['stand', 'stood', 'standing'], a: 2, tip: 'have been + verb<b>-ing</b> → <b>standing</b>' },
+        { id: 'e11', s: 'E', q: 'He has been ___ for an hour.', opts: ['swimming', 'swum', 'swim'], a: 0, tip: 'has been + <b>-ing</b>: swim → <b>swimming</b> (double m)' },
+        { id: 'e12', s: 'E', q: 'We have been waiting ___ two hours.', opts: ['since', 'for', 'ago'], a: 1, tip: '<b>for</b> + a length of time' },
+        { id: 'e13', s: 'E', q: 'She has been reading ___ breakfast.', opts: ['since', 'for', 'ago'], a: 0, tip: '<b>since</b> + a point in time' },
+        { id: 'e14', s: 'E', q: 'Which sentence is present perfect <b>continuous</b>?', opts: ['I have played tennis.', 'I have been playing tennis.', 'I am playing tennis.'], a: 1, tip: 'have + <b>been</b> + verb-ing → <b>I have been playing</b>' }
+    );
 
     var BY_ID = {};
     Q.forEach(function (q) { BY_ID[q.id] = q; });
@@ -471,6 +517,12 @@
     }
     var mistakes = load(MISTAKES_KEY, []).filter(function (id) { return BY_ID[id]; });
     var best = load(BEST_KEY, {});
+    var done = {};
+    load(DONE_KEY, []).forEach(function (id) { if (BY_ID[id]) done[id] = true; });
+    function doneCount(sections) {
+        var pool = Q.filter(function (q) { return sections.indexOf(q.s) !== -1; });
+        return { n: pool.filter(function (q) { return done[q.id]; }).length, total: pool.length };
+    }
 
     // ── Pomocné ─────────────────────────────────────────────────────
     function shuffle(arr) {
@@ -489,6 +541,7 @@
         s = s.replace(/\bcan't\b/g, 'can not').replace(/\bwon't\b/g, 'will not');
         s = s.replace(/\b(did|do|does|has|have|was|were|is|are)n't\b/g, '$1 not');
         s = s.replace(/\b(i|you|we|they)'ve\b/g, '$1 have');
+        s = s.replace(/\b(he|she|it)'s (been|got|had|done|gone|seen)\b/g, '$1 has $2');
         s = s.replace(/\s+/g, ' ').trim();
         return s;
     }
@@ -499,10 +552,11 @@
     function answerText(q) {
         if (q.type === 'type') {
             var a = q.a[0];
-            if (/^(i|she|we|he|they|yesterday|did) /.test(a)) {
+            var isQ = /^(did |(have|has) (i|you|he|she|it|we|they) )/.test(a);
+            if (isQ || /^(i|she|we|he|they|yesterday) /.test(a)) {
                 // celé věty: hezký zápis s velkým písmenem a zkrácenými tvary
-                a = a.replace(/\bdid not\b/, "didn't").replace(/\bi\b/g, 'I');
-                a = a.charAt(0).toUpperCase() + a.slice(1) + (/^did /.test(q.a[0]) ? '?' : '.');
+                a = a.replace(/\bdid not\b/, "didn't").replace(/\bhave not\b/, "haven't").replace(/\bi\b/g, 'I');
+                a = a.charAt(0).toUpperCase() + a.slice(1) + (isQ ? '?' : '.');
             } else {
                 a = a.replace(/\bhave not\b/, "haven't");
             }
@@ -513,8 +567,13 @@
     function pick(section, n) {
         var pool = Q.filter(function (q) { return q.s === section; });
         // otázky z minulého testu mají přednost, aby se objevily častěji
-        var old = shuffle(pool.filter(function (q) { return q.old; }));
-        var rest = shuffle(pool.filter(function (q) { return !q.old; }));
+        // ještě neprocvičené otázky jdou dřív, ať se počitadlo posouvá
+        function fresh(list) {
+            return shuffle(list.filter(function (q) { return !done[q.id]; }))
+                .concat(shuffle(list.filter(function (q) { return done[q.id]; })));
+        }
+        var old = fresh(pool.filter(function (q) { return q.old; }));
+        var rest = fresh(pool.filter(function (q) { return !q.old; }));
         var nOld = Math.min(old.length, Math.ceil(n * 0.4));
         return shuffle(old.slice(0, nOld).concat(rest.slice(0, n - nOld)));
     }
@@ -610,11 +669,17 @@
     function renderMenu() {
         var grid = document.getElementById('menu-grid');
         grid.innerHTML = '';
-        function btn(cls, icon, name, desc, key, onClick, disabled) {
+        function btn(cls, icon, name, desc, key, onClick, disabled, secs) {
             var b = document.createElement('button');
             b.className = 'menu-btn ' + cls;
+            var prog = '';
+            if (secs) {
+                var c = doneCount(secs);
+                prog = '<div class="done-row"><div class="done-bar"><div style="width:' + Math.round(c.n / c.total * 100) + '%"></div></div>' +
+                    '<span>Practised ' + c.n + ' / ' + c.total + (c.n === c.total ? ' 🎉' : '') + '</span></div>';
+            }
             b.innerHTML = '<div class="icon">' + icon + '</div><div class="name">' + name + '</div><div class="desc">' + desc + '</div>' +
-                (key && best[key] !== undefined ? '<div class="best">Best: ' + best[key] + ' %</div>' : '');
+                (key && best[key] !== undefined ? '<div class="best">Best: ' + best[key] + ' %</div>' : '') + prog;
             b.disabled = !!disabled;
             b.addEventListener('click', onClick);
             grid.appendChild(b);
@@ -625,10 +690,10 @@
         });
         btn('full', '🏆', 'Full practice test', '24 questions from all four parts, like the real test.', 'FULL', function () {
             start('FULL', ['A', 'B', 'C', 'D'].reduce(function (acc, s) { return acc.concat(pick(s, 6)); }, []));
-        });
+        }, false, ['A', 'B', 'C', 'D']);
         Object.keys(SECTIONS).forEach(function (s) {
             var sec = SECTIONS[s];
-            btn('', sec.icon, sec.name, sec.desc + ' · 12 questions', s, function () { start(s, pick(s, 12)); });
+            btn(sec.bonus ? 'bonus' : '', sec.icon, sec.name, sec.desc + ' · 12 questions', s, function () { start(s, pick(s, 12)); }, false, [s]);
         });
         btn('mistakes', '🔁', 'Practice mistakes (' + mistakes.length + ')',
             mistakes.length ? 'Questions you got wrong. Answer correctly to remove them.' : 'No mistakes yet. Do a test first!', null,
@@ -707,6 +772,7 @@
         if (!ok && mi === -1) mistakes.push(q.id);
         if (ok && mi !== -1 && state.mode === 'MISTAKES') mistakes.splice(mi, 1);
         save(MISTAKES_KEY, mistakes);
+        if (ok && !done[q.id]) { done[q.id] = true; save(DONE_KEY, Object.keys(done)); }
 
         var fb = document.getElementById('q-feedback');
         fb.innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'bad') + '">' +
