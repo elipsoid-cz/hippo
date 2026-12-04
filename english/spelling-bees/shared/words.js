@@ -626,6 +626,7 @@ var SPELLING_BEE_SETS = {
         },
     },
     "2026-12-15": {
+        cover: true,
         title: "December 15",
         date: "2026-12-15",
         description: "Characters, feelings, and manner",
