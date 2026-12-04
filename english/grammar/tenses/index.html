@@ -93,42 +93,44 @@
         @keyframes blink { 50% { opacity: 0.25; } }
         @keyframes pulse { 50% { transform: scale(1.5); } }
 
-        /* ── Panel s vysvětlením ───────────────────── */
-        .panel { margin-top: 10px; padding: 16px 18px; border-radius: 16px; background: #f8fafc; border-left: 8px solid var(--c, #94a3b8); min-height: 190px; }
+        /* ── Text pod osou: bez rámečků, jen hierarchie písma ── */
+        .panel { margin-top: 6px; padding: 16px 6px 4px; border-top: 1px solid #eef2f7; min-height: 200px; }
         .panel.enter { animation: panelIn 0.4s both; }
         @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-        .p-name { font-size: 1.6rem; font-weight: 800; color: var(--c); }
-        .p-form { display: inline-block; margin: 6px 0 10px; padding: 3px 12px; border-radius: 10px; background: white; border: 2px solid var(--c); font-weight: 700; }
-        .p-ex { font-size: 1.3rem; line-height: 1.5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .p-name { font-size: 1.6rem; font-weight: 800; color: var(--c); line-height: 1.2; }
+        .p-form { margin-top: 2px; color: var(--muted); font-weight: 700; }
+        .p-ex { margin-top: 14px; font-size: 1.35rem; line-height: 1.5; }
         .p-ex b { color: var(--c); }
         .p-ex b.ps { color: var(--ps); }
-        .say { border: none; background: white; border-radius: 50%; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
-        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-        .chips span { background: white; border: 2px solid var(--c); color: var(--c); border-radius: 20px; padding: 2px 12px; font-weight: 700; font-size: 0.95rem; }
+        .say { border: none; background: none; font-size: 1.15rem; cursor: pointer; padding: 0 4px; vertical-align: middle; opacity: 0.7; }
+        .say:hover { opacity: 1; }
+        .p-sig { margin-top: 14px; line-height: 1.6; }
+        .p-sig .k { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+        .p-sig .w { color: var(--c); font-weight: 700; }
+        .p-sig .sep { color: #cbd5e1; margin: 0 6px; }
         .p-cz { margin-top: 12px; color: var(--muted); font-size: 0.98rem; }
-        .p-text { font-size: 1.15rem; line-height: 1.55; }
+        .p-text { margin-top: 10px; font-size: 1.15rem; line-height: 1.55; }
 
-        /* ── Shrnutí ───────────────────────────────── */
-        .guide { display: grid; gap: 10px; }
-        .g-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: white; border-left: 8px solid var(--c); opacity: 0; }
+        /* ── Shrnutí: seznam s tenkými oddělovači ── */
+        .guide { margin-top: 8px; }
+        .g-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid #eef2f7; opacity: 0; }
+        .g-row:last-child { border-bottom: none; }
         .g-row.in { animation: panelIn 0.45s both; }
         .g-q { line-height: 1.45; }
         .g-q small { display: block; color: var(--muted); }
         .g-a { font-weight: 800; color: var(--c); text-align: right; white-space: nowrap; }
         .g-a span { display: block; font-weight: 600; font-size: 0.85rem; color: var(--muted); }
-        .cta { display: block; text-align: center; margin-top: 14px; padding: 14px; border-radius: 14px; background: #8e44ad; color: white; font-weight: 800; font-size: 1.15rem; text-decoration: none; }
+        .cta { display: block; text-align: center; margin-top: 12px; padding: 14px; border-radius: 14px; background: #8e44ad; color: white; font-weight: 800; font-size: 1.15rem; text-decoration: none; }
         .cta:hover { filter: brightness(1.08); }
 
         /* ── Ovládání ──────────────────────────────── */
-        .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+        .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
         .btn { padding: 12px 18px; border: none; border-radius: 14px; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; background: #8e44ad; color: white; }
         .btn:disabled { opacity: 0.35; cursor: default; }
         .btn-light { background: #e2e8f0; color: var(--ink); }
         .dots { display: flex; gap: 8px; }
         .dots button { width: 14px; height: 14px; border-radius: 50%; border: none; background: #cbd5e1; cursor: pointer; padding: 0; }
         .dots button.on { background: #8e44ad; transform: scale(1.25); }
-        .autobar { height: 4px; background: #e2e8f0; border-radius: 2px; overflow: hidden; margin-top: 10px; }
-        .autobar div { height: 100%; width: 0; background: #8e44ad; }
 
         @media (max-width: 560px) {
             h1 { font-size: 1.6rem; }
@@ -271,14 +273,10 @@
 
         <div class="panel" id="panel"></div>
 
-        <div class="autobar"><div id="autobar"></div></div>
         <div class="controls">
             <button class="btn btn-light" id="prev">← Back</button>
             <div class="dots" id="dots"></div>
-            <div>
-                <button class="btn btn-light" id="play" title="Play automatically">▶</button>
-                <button class="btn" id="next">Next →</button>
-            </div>
+            <button class="btn" id="next">Next →</button>
         </div>
     </div>
 </div>
@@ -322,16 +320,12 @@
     var dots = document.getElementById('dots');
     var prevBtn = document.getElementById('prev');
     var nextBtn = document.getElementById('next');
-    var playBtn = document.getElementById('play');
-    var autobar = document.getElementById('autobar');
     var cur = 0;
-    var timer = null;
-    var SCENE_MS = 9000;
 
     SCENES.forEach(function (s, i) {
         var d = document.createElement('button');
         d.setAttribute('aria-label', 'Scene ' + (i + 1));
-        d.addEventListener('click', function () { stopAuto(); go(i); });
+        d.addEventListener('click', function () { go(i); });
         dots.appendChild(d);
     });
 
@@ -344,10 +338,11 @@
         speechSynthesis.speak(u);
     }
 
+    // pořadí: co to je (název + tvar) → příklad (navazuje na popisky v animaci) → podle čeho ho poznám → česky
     function render(s) {
         if (s.summary) {
             panel.style.setProperty('--c', '#8e44ad');
-            panel.innerHTML = '<div class="p-name">Which tense? Ask yourself:</div><div class="guide" style="margin-top:10px">' +
+            panel.innerHTML = '<div class="p-name">Which tense? Ask yourself:</div><div class="guide">' +
                 GUIDE.map(function (g) {
                     return '<div class="g-row" style="--c:' + g.c + '"><div class="g-q">' + g.q + '<small>' + g.s + '</small></div>' +
                         '<div class="g-a">' + g.a + '<span>' + g.f + '</span></div></div>';
@@ -361,9 +356,10 @@
         panel.style.setProperty('--c', s.c);
         panel.innerHTML = '<div class="p-name">' + s.name + '</div>' +
             (s.form ? '<div class="p-form">' + s.form + '</div>' : '') +
-            (s.ex ? '<div class="p-ex"><span>' + s.ex + '</span><button class="say" title="Listen">🔊</button></div>' : '') +
-            (s.text ? '<div class="p-text" style="margin-top:8px">' + s.text + '</div>' : '') +
-            (s.signals ? '<div class="chips">' + s.signals.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' : '') +
+            (s.ex ? '<div class="p-ex">' + s.ex + ' <button class="say" title="Listen">🔊</button></div>' : '') +
+            (s.text ? '<div class="p-text">' + s.text + '</div>' : '') +
+            (s.signals ? '<div class="p-sig"><span class="k">Signal words</span>' +
+                s.signals.map(function (w) { return '<span class="w">' + w + '</span>'; }).join('<span class="sep">·</span>') + '</div>' : '') +
             '<div class="p-cz">🇨🇿 ' + s.cz + '</div>';
         var say = panel.querySelector('.say');
         if (say) say.addEventListener('click', function () { speak(s.say); });
@@ -380,41 +376,13 @@
         Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === cur); });
         prevBtn.disabled = cur === 0;
         nextBtn.disabled = cur === SCENES.length - 1;
-        if (timer) restartBar();
     }
 
-    // ── Automatické přehrávání ("video") ──
-    function restartBar() {
-        autobar.style.transition = 'none';
-        autobar.style.width = '0';
-        void autobar.offsetWidth;
-        autobar.style.transition = 'width ' + SCENE_MS + 'ms linear';
-        autobar.style.width = '100%';
-    }
-    function startAuto() {
-        playBtn.textContent = '⏸';
-        if (cur === SCENES.length - 1) go(0);
-        timer = setInterval(function () {
-            if (cur >= SCENES.length - 1) { stopAuto(); return; }
-            go(cur + 1);
-        }, SCENE_MS);
-        restartBar();
-    }
-    function stopAuto() {
-        clearInterval(timer);
-        timer = null;
-        playBtn.textContent = '▶';
-        autobar.style.transition = 'none';
-        autobar.style.width = '0';
-    }
-
-    prevBtn.addEventListener('click', function () { stopAuto(); go(cur - 1); });
-    nextBtn.addEventListener('click', function () { stopAuto(); go(cur + 1); });
-    playBtn.addEventListener('click', function () { if (timer) stopAuto(); else startAuto(); });
+    prevBtn.addEventListener('click', function () { go(cur - 1); });
+    nextBtn.addEventListener('click', function () { go(cur + 1); });
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowRight') { stopAuto(); go(cur + 1); }
-        else if (e.key === 'ArrowLeft') { stopAuto(); go(cur - 1); }
-        else if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+        else if (e.key === 'ArrowLeft') go(cur - 1);
     });
 
     go(0);
