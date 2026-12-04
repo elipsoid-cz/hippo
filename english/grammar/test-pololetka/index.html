@@ -439,7 +439,7 @@
         E: { name: 'Present perfect continuous', icon: '⏳', desc: 'Unit 3. have / has + been + -ing. I have read or I have been reading?' },
         D: { name: 'Present perfect or past simple?', icon: '⚖️', desc: 'Unit 3. yesterday, ago, last week… or ever, never, yet?' },
         F: { name: 'Past continuous', icon: '🎬', desc: 'Unit 4. was / were + -ing. when / while with the past simple.' },
-        G: { name: 'Mixed tenses', icon: '🔀', desc: 'All four tenses together: past simple, past continuous, present perfect, present perfect continuous.' }
+        G: { name: 'Choose the tense', icon: '🔀', desc: 'Past simple, past continuous, present perfect or present perfect continuous?' }
     };
 
     var MMO = ['too many', 'too much', 'enough', 'not enough'];
@@ -922,7 +922,7 @@
         { name: 'Unit 2', secs: ['A'] },
         { name: 'Unit 3', secs: ['C', 'E', 'D'] },
         { name: 'Unit 4', secs: ['F'] },
-        { name: 'All units together', secs: ['G'] }
+        { name: 'All four tenses', secs: ['G'] }
     ];
     function mistakesIn(s) { return mistakes.filter(function (id) { return BY_ID[id].s === s && !BY_ID[id].drill; }); }
     function startMistakes(ids) { start('MISTAKES', shuffle(ids.map(function (id) { return BY_ID[id]; }))); }

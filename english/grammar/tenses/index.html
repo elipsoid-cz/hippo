@@ -374,7 +374,7 @@
         Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === cur); });
         prevBtn.disabled = cur === 0;
         // poslední krok: místo neaktivního Next rovnou procvičování
-        nextBtn.innerHTML = cur === SCENES.length - 1 ? '🔀 Practise<span class="xl"> mixed tenses</span> →' : 'Next →';
+        nextBtn.innerHTML = cur === SCENES.length - 1 ? '🔀 Practise<span class="xl">: choose the tense</span> →' : 'Next →';
     }
 
     prevBtn.addEventListener('click', function () { go(cur - 1); });
