@@ -626,6 +626,7 @@ var SPELLING_BEE_SETS = {
         },
     },
     "2026-12-15": {
+        audio: true,
         cover: true,
         title: "December 15",
         date: "2026-12-15",
