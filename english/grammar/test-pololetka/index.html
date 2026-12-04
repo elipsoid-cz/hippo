@@ -94,6 +94,14 @@
         .new-tag { font-size: 0.85rem; color: #94a3b8; white-space: nowrap; }
         .weak .sn::after { content: 'needs work'; margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: var(--error); color: white; font-size: 0.7rem; font-weight: 700; vertical-align: middle; }
 
+        .drill-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+        .drill { display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; border-radius: 12px; border: 1px solid #e2e8f0; background: white; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+        .drill:hover { border-color: var(--accent); }
+        .drill .ri { font-size: 1.3rem; }
+        .drill b { font-size: 0.92rem; }
+        .drill small { display: block; color: var(--muted); font-size: 0.78rem; line-height: 1.3; }
+        .drill .dp { display: block; margin-top: 3px; font-size: 0.75rem; color: var(--muted); }
+        .drill .dm { color: var(--error); font-weight: 700; }
         .test-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .test-row .menu-btn { width: 100%; }
 
@@ -200,6 +208,7 @@
             .options { grid-template-columns: 1fr; }
             .card { padding: 18px; }
             .test-row { grid-template-columns: 1fr; }
+            .drill-row { grid-template-columns: 1fr 1fr; }
             .res { flex-direction: column; text-align: center; gap: 4px; padding: 10px 6px; font-size: 0.9rem; }
             .res small { display: none; }
             .sec-row { grid-template-columns: 30px 1fr auto; padding: 10px 2px; }
@@ -229,6 +238,8 @@
                 <button class="res" id="open-learn"><span class="ri">📖</span><span><b>Learn list</b><small>Irregular verbs and words to learn</small></span></button>
                 <button class="res" id="open-rules"><span class="ri">📘</span><span><b>Grammar rules</b><small>All rules on one page</small></span></button>
             </div>
+            <div class="unit-h">Quick drills · 12 quick questions</div>
+            <div class="drill-row" id="drill-row"></div>
         </div>
 
         <!-- 2 · Practise: po unitách, s pokrokem a chybami -->
@@ -422,7 +433,7 @@
 
     // pořadí = pořadí v menu (podle unit)
     var SECTIONS = {
-        B: { name: 'Past simple', icon: '⏮️', desc: 'Unit 1. Irregular verbs, statements, questions with did, negatives with didn\'t.' },
+        B: { name: 'Past simple', icon: '⏮️', desc: 'Unit 1. Statements, questions with did, negatives with didn\'t.' },
         A: { name: 'much / many / enough', icon: '🥛', desc: 'Unit 2. Countable or uncountable? Too much, too many, enough, not enough.' },
         C: { name: 'Present perfect', icon: '✅', desc: 'Unit 3. have / has + 3rd form. ever, never, always, already, just, yet, since, for.' },
         E: { name: 'Present perfect continuous', icon: '⏳', desc: 'Unit 3. have / has + been + -ing. I have read or I have been reading?' },
@@ -656,11 +667,8 @@
     ING.forEach(function (v) {
         Q.push({ id: 'fi-' + v[0], s: 'F', type: 'type', instr: 'Write the -ing form.', q: v[0] + ' → <span class="blank">?</span>', a: [v[1]], tip: v[0] + ' → <b>' + v[1] + '</b> (' + v[2] + ')' });
     });
-    // F — was / were třídění
+    // F — was / were: jen do taháku (jako otázky byly triviální)
     var PRON = [['I', 0], ['he', 0], ['she', 0], ['it', 0], ['my dad', 0], ['you', 1], ['we', 1], ['they', 1], ['my friends', 1], ['Tom and Anna', 1]];
-    PRON.forEach(function (w, i) {
-        Q.push({ id: 'fw' + i, s: 'F', instr: 'was or were?', q: '<b>' + w[0] + '</b> ___ playing.', opts: ['was', 'were'], a: w[1], tip: WW });
-    });
 
     // G — mix všech čtyř časů: tvary vždy v pořadí PS, PC, PP, PPC
     var TIP_PS = '→ <b>past simple</b>: ';
@@ -709,6 +717,21 @@
         Q.push({ id: 'gs' + i, s: 'G', instr: 'Which tense goes with this?', q: '<b>' + w[0] + '</b>', opts: TENSES4, a: w[1], tip: SIG4_TIP[w[1]] });
     });
 
+    // Drill = jednotlivé tvary bez věty. Nepatří do sekcí (ty jsou jako test), procvičují se v Quick drills.
+    var DRILL_RE = /^(bv-|br-|cv-|fi-|ac-|ds\d|gs\d)/;
+    Q.forEach(function (q) { q.drill = DRILL_RE.test(q.id); });
+    var DRILLS = [
+        { key: 'DV', icon: '🔤', name: 'Irregular verbs', desc: 'past simple and 3rd form', re: /^(bv|cv)-/ },
+        { key: 'DS', icon: '✏️', name: 'Spelling', desc: '-ed and -ing: studied, swimming…', re: /^(br|fi)-/ },
+        { key: 'DN', icon: '🥛', name: 'much or many?', desc: 'countable or uncountable', re: /^ac-/ },
+        { key: 'DW', icon: '🚦', name: 'Signal words', desc: 'which tense goes with…', re: /^(ds|gs)\d/ }
+    ];
+    var DRILL_BY_KEY = {};
+    DRILLS.forEach(function (d) {
+        d.pool = Q.filter(function (q) { return d.re.test(q.id); });
+        DRILL_BY_KEY[d.key] = d;
+    });
+
     var BY_ID = {};
     Q.forEach(function (q) { BY_ID[q.id] = q; });
 
@@ -724,7 +747,7 @@
     var done = {};
     load(DONE_KEY, []).forEach(function (id) { if (BY_ID[id]) done[id] = true; });
     function doneCount(sections) {
-        var pool = Q.filter(function (q) { return sections.indexOf(q.s) !== -1; });
+        var pool = Q.filter(function (q) { return !q.drill && sections.indexOf(q.s) !== -1; });
         return { n: pool.filter(function (q) { return done[q.id]; }).length, total: pool.length };
     }
 
@@ -772,8 +795,13 @@
         }
         return q.opts[q.a];
     }
+    // neprocvičené napřed (pro drilly)
+    function pickFresh(pool, n) {
+        return shuffle(shuffle(pool.filter(function (q) { return !done[q.id]; }))
+            .concat(shuffle(pool.filter(function (q) { return done[q.id]; }))).slice(0, n));
+    }
     function pick(section, n) {
-        var pool = Q.filter(function (q) { return q.s === section; });
+        var pool = Q.filter(function (q) { return q.s === section && !q.drill; });
         // otázky z minulého testu mají přednost, aby se objevily častěji
         // ještě neprocvičené otázky jdou dřív, ať se počitadlo posouvá
         function fresh(list) {
@@ -857,15 +885,13 @@
     var learnEl = document.getElementById('learn');
     var rulesEl = document.getElementById('rules-view');
     document.getElementById('learn-menu').addEventListener('click', function () { renderMenu(); show(menuEl); });
-    document.getElementById('learn-practice').addEventListener('click', function () {
-        startVerbs();
-    });
-    // jen nepravidelná slovesa (vlastní režim, ať nepřepisuje Best sekce B)
+    document.getElementById('learn-practice').addEventListener('click', function () { startDrill('DV'); });
     function startFull() {
         start('FULL', FULL_SECTIONS.reduce(function (acc, s) { return acc.concat(pick(s, 5)); }, []));
     }
-    function startVerbs() {
-        start('VERBS', shuffle(Q.filter(function (q) { return /^bv-/.test(q.id); })).slice(0, 12));
+    // drill má vlastní režim (klíč DV, DS…), ať nepřepisuje Best sekcí
+    function startDrill(key) {
+        start(key, pickFresh(DRILL_BY_KEY[key].pool, 12));
     }
     var backLink = document.querySelector('.breadcrumb a');
     backLink.addEventListener('click', function (e) {
@@ -898,7 +924,7 @@
         { name: 'Unit 4', secs: ['F'] },
         { name: 'All units together', secs: ['G'] }
     ];
-    function mistakesIn(s) { return mistakes.filter(function (id) { return BY_ID[id].s === s; }); }
+    function mistakesIn(s) { return mistakes.filter(function (id) { return BY_ID[id].s === s && !BY_ID[id].drill; }); }
     function startMistakes(ids) { start('MISTAKES', shuffle(ids.map(function (id) { return BY_ID[id]; }))); }
 
     function renderMenu() {
@@ -943,6 +969,19 @@
             });
         });
 
+        var drillRow = document.getElementById('drill-row');
+        drillRow.innerHTML = '';
+        DRILLS.forEach(function (d) {
+            var n = d.pool.filter(function (q) { return done[q.id]; }).length;
+            var m = d.pool.filter(function (q) { return mistakes.indexOf(q.id) !== -1; });
+            var b = document.createElement('button');
+            b.className = 'drill';
+            b.innerHTML = '<span class="ri">' + d.icon + '</span><span><b>' + d.name + '</b><small>' + d.desc + '</small>' +
+                '<span class="dp">' + n + ' / ' + d.pool.length + (m.length ? ' · <span class="dm">' + m.length + ' mistake' + (m.length === 1 ? '' : 's') + '</span>' : '') + '</span></span>';
+            b.addEventListener('click', function () { startDrill(d.key); });
+            drillRow.appendChild(b);
+        });
+
         var testRow = document.getElementById('test-row');
         testRow.innerHTML = '';
         function bigBtn(cls, icon, name, desc, extra, onClick, disabled) {
@@ -973,7 +1012,7 @@
         var q = state.qs[state.i];
         var n = state.qs.length;
         var correct = state.answers.filter(function (a) { return a.ok; }).length;
-        document.getElementById('q-section').textContent = SECTIONS[q.s].name;
+        document.getElementById('q-section').textContent = DRILL_BY_KEY[state.mode] ? '⚡ ' + DRILL_BY_KEY[state.mode].name : SECTIONS[q.s].name;
         document.getElementById('q-count').textContent = (state.i + 1) + ' / ' + n;
         document.getElementById('q-bar').style.width = (state.i / n * 100) + '%';
         document.getElementById('q-instr').textContent = q.instr || '';
@@ -1073,7 +1112,7 @@
             if (a.ok) per[a.q.s].ok++;
         });
         var secKeys = Object.keys(SECTIONS).filter(function (s) { return per[s]; });
-        document.getElementById('r-sections').innerHTML = secKeys.length > 1 ? secKeys.map(function (s) {
+        document.getElementById('r-sections').innerHTML = secKeys.length > 1 && !DRILL_BY_KEY[state.mode] ? secKeys.map(function (s) {
             return '<div class="sec-score"><span>' + SECTIONS[s].icon + ' ' + SECTIONS[s].name + '</span><b>' + per[s].ok + ' / ' + per[s].n + '</b></div>';
         }).join('') : '';
 
@@ -1091,7 +1130,7 @@
     document.getElementById('next-btn').addEventListener('click', next);
     document.getElementById('r-again').addEventListener('click', function () {
         if (state.mode === 'MISTAKES') { renderMenu(); show(menuEl); return; }
-        if (state.mode === 'VERBS') startVerbs();
+        if (DRILL_BY_KEY[state.mode]) startDrill(state.mode);
         else if (state.mode === 'FULL') startFull();
         else start(state.mode, pick(state.mode, 12));
     });
