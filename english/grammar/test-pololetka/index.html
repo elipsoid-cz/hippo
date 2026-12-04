@@ -177,7 +177,7 @@
 
     <div class="header">
         <h1>📝 Half-term Test</h1>
-        <div class="subtitle">Units 1–4: past simple · too much / not enough · present perfect · past continuous</div>
+        <div class="subtitle">Units 1–4: past simple · too much / not enough · present perfect (+ continuous) · past continuous</div>
         <div class="countdown" id="countdown"></div>
     </div>
 
@@ -249,11 +249,13 @@
                     <li><b>while</b> + past continuous (the long action): <i><b>While</b> I was cooking…</i></li>
                 </ul>
 
-                <h4>⭐ Bonus: Present perfect continuous</h4>
+                <h4>Present perfect continuous (Unit 3)</h4>
                 <ul>
                     <li><b>have / has + been + verb-ing</b>: <i>I <b>have been standing</b> here for ten minutes.</i></li>
                     <li>It started in the past and is still happening now.</li>
                     <li>Negative: <i>I <b>haven't been</b> learning guitar.</i> · Question: <i><b>Have</b> you <b>been</b> learning guitar?</i></li>
+                    <li><b>How many / how many times</b> (a finished result) → present perfect: <i>I <b>have read</b> three books.</i></li>
+                    <li><b>How long</b> (an activity, still going on) → continuous: <i>I <b>have been reading</b> all day.</i></li>
                 </ul>
 
                 <p style="margin-top:12px">All irregular verbs and words to learn are in <b>📖 Learn list</b> above.</p>
@@ -341,7 +343,7 @@
     var MISTAKES_KEY = 'hippo-test-2026-12-01-mistakes';
     var BEST_KEY = 'hippo-test-pololetka-best';
     var DONE_KEY = 'hippo-test-2026-12-01-done'; // otázky aspoň jednou zodpovězené správně
-    var FULL_SECTIONS = ['B', 'A', 'C', 'D', 'F'];
+    var FULL_SECTIONS = ['B', 'A', 'C', 'E', 'D', 'F'];
 
     // ── Slovesa: [základ, past simple, past participle] ──────────────
     var VERBS = [
@@ -366,9 +368,9 @@
         B: { name: 'Past simple', icon: '⏮️', desc: 'Unit 1. Irregular verbs, statements, questions with did, negatives with didn\'t.' },
         A: { name: 'much / many / enough', icon: '🥛', desc: 'Unit 2. Countable or uncountable? Too much, too many, enough, not enough.' },
         C: { name: 'Present perfect', icon: '✅', desc: 'Unit 3. have / has + 3rd form. ever, never, always, already, just, yet, since, for.' },
+        E: { name: 'Present perfect continuous', icon: '⏳', desc: 'Unit 3. have / has + been + -ing. I have read or I have been reading?' },
         D: { name: 'Present perfect or past simple?', icon: '⚖️', desc: 'Unit 3. yesterday, ago, last week… or ever, never, yet?' },
-        F: { name: 'Past continuous', icon: '🎬', desc: 'Unit 4. was / were + -ing. when / while with the past simple.' },
-        E: { name: 'Bonus: Present perfect continuous', icon: '⭐', desc: 'have / has + been + -ing. Extra, not in the full test.', bonus: true }
+        F: { name: 'Past continuous', icon: '🎬', desc: 'Unit 4. was / were + -ing. when / while with the past simple.' }
     };
 
     var MMO = ['too many', 'too much', 'enough', 'not enough'];
@@ -521,7 +523,7 @@
         });
     });
 
-    // E — bonus: present perfect continuous
+    // E — present perfect continuous (Unit 3)
     var PPC = 'Fill in the present perfect continuous.';
     Q.push(
         { id: 'e1', s: 'E', type: 'type', instr: PPC, q: 'I <span class="blank">___</span> (wait) here for ten minutes.', a: ['have been waiting'], tip: 'have + been + verb-ing → <b>have been waiting</b>' },
@@ -537,7 +539,16 @@
         { id: 'e11', s: 'E', q: 'He has been ___ for an hour.', opts: ['swimming', 'swum', 'swim'], a: 0, tip: 'has been + <b>-ing</b>: swim → <b>swimming</b> (double m)' },
         { id: 'e12', s: 'E', q: 'We have been waiting ___ two hours.', opts: ['since', 'for', 'ago'], a: 1, tip: '<b>for</b> + a length of time' },
         { id: 'e13', s: 'E', q: 'She has been reading ___ breakfast.', opts: ['since', 'for', 'ago'], a: 0, tip: '<b>since</b> + a point in time' },
-        { id: 'e14', s: 'E', q: 'Which sentence is present perfect <b>continuous</b>?', opts: ['I have played tennis.', 'I have been playing tennis.', 'I am playing tennis.'], a: 1, tip: 'have + <b>been</b> + verb-ing → <b>I have been playing</b>' }
+        { id: 'e14', s: 'E', q: 'Which sentence is present perfect <b>continuous</b>?', opts: ['I have played tennis.', 'I have been playing tennis.', 'I am playing tennis.'], a: 1, tip: 'have + <b>been</b> + verb-ing → <b>I have been playing</b>' },
+        // present perfect nebo present perfect continuous?
+        { id: 'e15', s: 'E', q: 'I ___ this book three times.', opts: ['have read', 'have been reading'], a: 0, tip: '<b>three times</b> = how many → present perfect <b>have read</b>' },
+        { id: 'e16', s: 'E', q: 'I ___ this book all afternoon and I\'m still not finished.', opts: ['have read', 'have been reading'], a: 1, tip: '<b>all afternoon</b>, still happening → <b>have been reading</b>' },
+        { id: 'e17', s: 'E', q: 'She ___ five emails today.', opts: ['has written', 'has been writing'], a: 0, tip: '<b>five emails</b> = a finished number → present perfect <b>has written</b>' },
+        { id: 'e18', s: 'E', q: 'Your hands are dirty! What ___?', opts: ['have you done', 'have you been doing'], a: 1, tip: 'We see the result of an activity that went on for some time → <b>have you been doing</b>' },
+        { id: 'e19', s: 'E', q: 'Oh no! I ___ my phone.', opts: ['have lost', 'have been losing'], a: 0, tip: 'Losing is a short action, not a long activity → <b>have lost</b>' },
+        { id: 'e20', s: 'E', q: 'We ___ for the bus for twenty minutes. Where is it?', opts: ['have waited', 'have been waiting'], a: 1, tip: '<b>for twenty minutes</b> and still waiting → <b>have been waiting</b>' },
+        { id: 'e21', s: 'E', q: 'How long ___ English?', opts: ['have you learned', 'have you been learning'], a: 1, tip: '<b>How long…?</b> + an activity that is still going on → <b>have you been learning</b>' },
+        { id: 'e22', s: 'E', q: 'How many films ___ this year?', opts: ['have you seen', 'have you been seeing'], a: 0, tip: '<b>How many…?</b> → present perfect <b>have you seen</b>' }
     );
 
     // F — past continuous (Unit 4)
@@ -745,7 +756,7 @@
     });
     // jen nepravidelná slovesa (vlastní režim, ať nepřepisuje Best sekce B)
     function startFull() {
-        start('FULL', FULL_SECTIONS.reduce(function (acc, s) { return acc.concat(pick(s, 6)); }, []));
+        start('FULL', FULL_SECTIONS.reduce(function (acc, s) { return acc.concat(pick(s, 5)); }, []));
     }
     function startVerbs() {
         start('VERBS', shuffle(Q.filter(function (q) { return /^bv-/.test(q.id); })).slice(0, 12));
