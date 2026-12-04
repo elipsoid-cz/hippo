@@ -625,6 +625,37 @@ var SPELLING_BEE_SETS = {
             "moxie": "kuráž",
         },
     },
+    "2026-12-15": {
+        title: "December 15",
+        date: "2026-12-15",
+        description: "Characters, feelings, and manner",
+        words: [
+            "Protagonist",
+            "Antagonist",
+            "Admittedly",
+            "To Crave",
+            "To Be Eager",
+            "To Be Keen",
+            "To Feel Woozy",
+            "To Commit To",
+            "Effortlessly",
+            "Cautiously",
+            "Orphanage",
+        ],
+        translations: {
+            "protagonist": "hlavní hrdina",
+            "antagonist": "protivník",
+            "admittedly": "nutno uznat",
+            "to crave": "toužit po něčem",
+            "to be eager": "dychtit",
+            "to be keen": "mít o něco zájem",
+            "to feel woozy": "mít závrať",
+            "to commit to": "zavázat se k",
+            "effortlessly": "bez námahy",
+            "cautiously": "obezřetně",
+            "orphanage": "sirotčinec",
+        },
+    },
 };
 
 // Get all unique words across all sets (for tournament mode).
