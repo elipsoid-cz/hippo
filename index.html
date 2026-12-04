@@ -300,13 +300,13 @@
                 <h1><img src="logo_shaggy_transparent.png" alt="HippoBee logo" class="logo-img"><span class="logo-hippo" style="margin-left:0.5rem">Hippo</span><span class="logo-bee">Bee</span></h1>
             </header>
 
-            <a href="english/grammar/test-2026-12-01/" class="card test-banner" id="test-banner" data-until="2026-12-01">
+            <a href="english/grammar/test-pololetka/" class="card test-banner" id="test-banner" data-until="2027-01-31">
                 <div class="card-icon">📝</div>
                 <div>
-                    <div class="card-title">English Test Prep <span class="badge" id="test-banner-badge">1 December</span></div>
+                    <div class="card-title">Half-term Test Prep <span class="badge" id="test-banner-badge">January</span></div>
                     <div class="card-description">
-                        Get ready for the test! Present perfect vs. past simple,
-                        much / many / enough and irregular verbs.
+                        Units 1–4: past simple, too much / not enough,
+                        present perfect and past continuous.
                     </div>
                 </div>
             </a>
@@ -321,6 +321,14 @@
                 <summary>▼ Grammar exercises</summary>
                 <div class="grammar-inner">
                     <div class="cards-grid">
+                        <a href="english/grammar/test-pololetka/" class="card">
+                            <div class="card-icon">📝</div>
+                            <div class="card-title">Half-term Test: January</div>
+                            <div class="card-description">
+                                Units 1–4: past simple, too much / not enough,
+                                present perfect and past continuous
+                            </div>
+                        </a>
                         <a href="english/grammar/test-2026-12-01/" class="card">
                             <div class="card-icon">📝</div>
                             <div class="card-title">Test Prep: 1 December</div>
@@ -361,7 +369,7 @@
         </div>
 
         <footer>
-            <small>v1.12.21</small>
+            <small>v1.12.22</small>
         </footer>
 
         <script src="english/spelling-bees/shared/words.js"></script>
@@ -377,7 +385,7 @@
                 if (days < 0) banner.remove();
                 else if (days === 0) badge.textContent = 'Today! 🍀';
                 else if (days === 1) badge.textContent = 'Tomorrow!';
-                else badge.textContent = '1 December · ' + days + ' days left';
+                // přesné datum pololetky zatím neznáme → jen „January“ (z HTML)
             }());
 
             document.addEventListener('DOMContentLoaded', function () {
