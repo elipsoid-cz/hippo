@@ -157,8 +157,7 @@
         .review-item .right { color: var(--success); font-weight: 700; }
         .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
 
-        .rules summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; }
-        .rules h4 { margin: 16px 0 6px; color: var(--accent); }
+        .rules h4 { margin: 22px 0 6px; color: var(--accent); font-size: 1.1rem; }
         .rules p, .rules li { line-height: 1.55; color: #334155; }
         .rules ul { padding-left: 1.2rem; }
         .rules table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 0.95rem; }
@@ -244,12 +243,20 @@
             <h2 class="step"><span class="num">3</span> Test yourself</h2>
             <div class="test-row" id="test-row"></div>
         </div>
+    </div>
 
-        <div class="card" id="rules-card">
-            <details class="rules" id="rules">
-                <summary>Grammar rules</summary>
+    <!-- GRAMMAR RULES -->
+    <div id="rules-view" class="card rules hidden">
+        <h2>📘 Grammar rules</h2>
+                <h4>Past simple (Unit 1)</h4>
+                <ul>
+                    <li>Statement: <i>I <b>played</b>, I <b>went</b></i> (regular verbs add -ed, irregular verbs you have to learn)</li>
+                    <li>Question: <b>Did</b> + base form: <i>Did you <b>cook</b> yesterday?</i></li>
+                    <li>Negative: <b>didn't</b> + base form: <i>I didn't <b>swim</b> yesterday.</i></li>
+                    <li>After <b>did / didn't</b>, never use <i>went, swam, found</i>!</li>
+                </ul>
 
-                <h4>much / many / enough</h4>
+                <h4>much / many / enough (Unit 2)</h4>
                 <ul>
                     <li><b>many</b> + things you can count: <i>many apples, many people, many questions</i></li>
                     <li><b>much</b> + things you can't count: <i>much milk, much time, much money, much homework</i></li>
@@ -258,15 +265,7 @@
                     <li>Watch out: <b>enough</b> goes <u>after</u> an adjective: <i>tall enough</i>, but <u>before</u> a noun: <i>enough money</i></li>
                 </ul>
 
-                <h4>Past simple</h4>
-                <ul>
-                    <li>Statement: <i>I <b>played</b>, I <b>went</b></i> (regular verbs add -ed, irregular verbs you have to learn)</li>
-                    <li>Question: <b>Did</b> + base form: <i>Did you <b>cook</b> yesterday?</i></li>
-                    <li>Negative: <b>didn't</b> + base form: <i>I didn't <b>swim</b> yesterday.</i></li>
-                    <li>After <b>did / didn't</b>, never use <i>went, swam, found</i>!</li>
-                </ul>
-
-                <h4>Present perfect</h4>
+                <h4>Present perfect (Unit 3)</h4>
                 <ul>
                     <li><b>have / has</b> + past participle (3rd form): <i>I <b>have seen</b>, she <b>has eaten</b></i></li>
                     <li>he / she / it → <b>has</b>, everyone else → <b>have</b></li>
@@ -276,7 +275,16 @@
                     <li><b>since</b> + a point in time (since 2020) · <b>for</b> + a length of time (for five years)</li>
                 </ul>
 
-                <h4>Present perfect or past simple?</h4>
+                <h4>Present perfect continuous (Unit 3)</h4>
+                <ul>
+                    <li><b>have / has + been + verb-ing</b>: <i>I <b>have been standing</b> here for ten minutes.</i></li>
+                    <li>It started in the past and is still happening now.</li>
+                    <li>Negative: <i>I <b>haven't been</b> learning guitar.</i> · Question: <i><b>Have</b> you <b>been</b> learning guitar?</i></li>
+                    <li><b>How many / how many times</b> (a finished result) → present perfect: <i>I <b>have read</b> three books.</i></li>
+                    <li><b>How long</b> (an activity, still going on) → continuous: <i>I <b>have been reading</b> all day.</i></li>
+                </ul>
+
+                <h4>Present perfect or past simple? (Unit 3)</h4>
                 <table>
                     <tr><th>Past simple (we say when)</th><th>Present perfect (when is not important)</th></tr>
                     <tr><td>yesterday, last week, last summer, two days <b>ago</b>, in 2020, when…?</td>
@@ -295,7 +303,7 @@
                 </ul>
                 <p style="margin-top:6px"><b>-ing spelling:</b> make → <b>making</b> (drop e) · swim → <b>swimming</b> (double the last letter) · lie → <b>lying</b> · play → <b>playing</b></p>
 
-                <h4>Past continuous or past simple? (when / while)</h4>
+                <h4>Past continuous or past simple? (Unit 4)</h4>
                 <table>
                     <tr><th>Past continuous (long action)</th><th>Past simple (short action)</th></tr>
                     <tr><td><i>I <b>was walking</b> home…</i></td><td><i>…when I <b>saw</b> a dog.</i></td></tr>
@@ -306,17 +314,9 @@
                     <li><b>while</b> + past continuous (the long action): <i><b>While</b> I was cooking…</i></li>
                 </ul>
 
-                <h4>Present perfect continuous (Unit 3)</h4>
-                <ul>
-                    <li><b>have / has + been + verb-ing</b>: <i>I <b>have been standing</b> here for ten minutes.</i></li>
-                    <li>It started in the past and is still happening now.</li>
-                    <li>Negative: <i>I <b>haven't been</b> learning guitar.</i> · Question: <i><b>Have</b> you <b>been</b> learning guitar?</i></li>
-                    <li><b>How many / how many times</b> (a finished result) → present perfect: <i>I <b>have read</b> three books.</i></li>
-                    <li><b>How long</b> (an activity, still going on) → continuous: <i>I <b>have been reading</b> all day.</i></li>
-                </ul>
-
-                <p style="margin-top:12px">All irregular verbs and words to learn are in <b>📖 Learn list</b> above.</p>
-            </details>
+        <div class="actions">
+            <button class="btn" id="rules-anim">🎞️ Which tense when?</button>
+            <button class="btn btn-light" id="rules-menu">Menu</button>
         </div>
     </div>
 
@@ -855,6 +855,7 @@
     var quizEl = document.getElementById('quiz');
     var resultsEl = document.getElementById('results');
     var learnEl = document.getElementById('learn');
+    var rulesEl = document.getElementById('rules-view');
     document.getElementById('learn-menu').addEventListener('click', function () { renderMenu(); show(menuEl); });
     document.getElementById('learn-practice').addEventListener('click', function () {
         startVerbs();
@@ -875,7 +876,7 @@
     });
 
     function show(el) {
-        [menuEl, quizEl, resultsEl, learnEl].forEach(function (e) { e.classList.add('hidden'); });
+        [menuEl, quizEl, resultsEl, learnEl, rulesEl].forEach(function (e) { e.classList.add('hidden'); });
         el.classList.remove('hidden');
         // v kvízu bez nadpisu, Back vede do menu testu
         var inQuiz = el !== menuEl;
@@ -885,10 +886,9 @@
     }
 
     document.getElementById('open-learn').addEventListener('click', function () { coverAll(); show(learnEl); });
-    document.getElementById('open-rules').addEventListener('click', function () {
-        document.getElementById('rules').open = true;
-        document.getElementById('rules-card').scrollIntoView({ behavior: 'smooth' });
-    });
+    document.getElementById('open-rules').addEventListener('click', function () { show(rulesEl); });
+    document.getElementById('rules-menu').addEventListener('click', function () { renderMenu(); show(menuEl); });
+    document.getElementById('rules-anim').addEventListener('click', function () { location.href = '../tenses/'; });
 
     // sekce seskupené podle unit (pořadí jako v učebnici)
     var UNITS = [
