@@ -136,6 +136,7 @@
 
         /* Learn list */
         .menu-btn.learn-btn { border-color: var(--success); background: #f0fdf4; }
+        .menu-btn.anim-btn { border-color: #2563eb; background: #eff6ff; }
         .learn h2 { margin-bottom: 4px; }
         .learn h3 { margin: 24px 0 8px; color: var(--accent); }
         .learn-hint, .learn-note { color: var(--muted); font-size: 0.92rem; }
@@ -370,7 +371,8 @@
         C: { name: 'Present perfect', icon: '✅', desc: 'Unit 3. have / has + 3rd form. ever, never, always, already, just, yet, since, for.' },
         E: { name: 'Present perfect continuous', icon: '⏳', desc: 'Unit 3. have / has + been + -ing. I have read or I have been reading?' },
         D: { name: 'Present perfect or past simple?', icon: '⚖️', desc: 'Unit 3. yesterday, ago, last week… or ever, never, yet?' },
-        F: { name: 'Past continuous', icon: '🎬', desc: 'Unit 4. was / were + -ing. when / while with the past simple.' }
+        F: { name: 'Past continuous', icon: '🎬', desc: 'Unit 4. was / were + -ing. when / while with the past simple.' },
+        G: { name: 'Mixed tenses', icon: '🔀', desc: 'All four tenses together: past simple, past continuous, present perfect, PP continuous.' }
     };
 
     var MMO = ['too many', 'too much', 'enough', 'not enough'];
@@ -604,6 +606,53 @@
         Q.push({ id: 'fw' + i, s: 'F', instr: 'was or were?', q: '<b>' + w[0] + '</b> ___ playing.', opts: ['was', 'were'], a: w[1], tip: WW });
     });
 
+    // G — mix všech čtyř časů: tvary vždy v pořadí PS, PC, PP, PPC
+    var TIP_PS = '→ <b>past simple</b>: ';
+    var TIP_PC = '→ <b>past continuous</b>: ';
+    var TIP_PP = '→ <b>present perfect</b>: ';
+    var TIP_PPC = '→ <b>present perfect continuous</b>: ';
+    var MIX = function (id, q, opts, a, tip) { Q.push({ id: id, s: 'G', q: q, opts: opts, a: a, tip: tip }); };
+    MIX('g1', 'I ___ TV when you called.', ['watched', 'was watching', 'have watched', 'have been watching'], 1, 'A long action in progress, interrupted by a short one (you called) ' + TIP_PC + '<b>was watching</b>');
+    MIX('g2', 'We ___ Paris last summer.', ['visited', 'were visiting', 'have visited', 'have been visiting'], 0, '<b>last summer</b> says when ' + TIP_PS + '<b>visited</b>');
+    MIX('g3', 'I ___ Paris three times.', ['visited', 'was visiting', 'have visited', 'have been visiting'], 2, 'How many times, no time said ' + TIP_PP + '<b>have visited</b>');
+    MIX('g4', 'She ___ for the bus for twenty minutes. It still isn\'t here.', ['waited', 'was waiting', 'has waited', 'has been waiting'], 3, 'Started in the past and still going on ' + TIP_PPC + '<b>has been waiting</b>');
+    MIX('g5', '___ sushi?', ['Did you ever eat', 'Were you ever eating', 'Have you ever eaten', 'Have you ever been eating'], 2, '<b>ever</b> = at any time in your life ' + TIP_PP + '<b>Have you ever eaten…?</b>');
+    MIX('g6', 'While I ___ my homework, my sister was playing games.', ['did', 'was doing', 'have done', 'have been doing'], 1, '<b>while</b> + long action in the past ' + TIP_PC + '<b>was doing</b>');
+    MIX('g7', 'Look! I ___ a cake. Do you want some?', ['made', 'was making', 'have made', 'have been making'], 2, 'The result is here now (the cake) and we don\'t say when ' + TIP_PP + '<b>have made</b>');
+    MIX('g8', 'It ___ all day. The garden is very wet.', ['rained', 'was raining', 'has rained', 'has been raining'], 3, '<b>all day</b>, a long activity until now ' + TIP_PPC + '<b>has been raining</b>');
+    MIX('g9', 'At 8 o\'clock yesterday I ___ dinner.', ['had', 'was having', 'have had', 'have been having'], 1, 'In progress at an exact moment in the past ' + TIP_PC + '<b>was having</b>');
+    MIX('g10', 'My dad ___ me a bike two years ago.', ['gave', 'was giving', 'has given', 'has been giving'], 0, '<b>ago</b> ' + TIP_PS + '<b>gave</b>');
+    MIX('g11', 'How long ___ English?', ['did you learn', 'were you learning', 'have you learned', 'have you been learning'], 3, '<b>How long…?</b> + an activity that is still going on ' + TIP_PPC + '<b>have you been learning</b>');
+    MIX('g12', 'I ___ my keys! I can\'t open the door.', ['lost', 'was losing', 'have lost', 'have been losing'], 2, 'Result now (I can\'t open the door), no time said ' + TIP_PP + '<b>have lost</b>');
+    MIX('g13', 'When the teacher came in, we ___.', ['talked', 'were talking', 'have talked', 'have been talking'], 1, 'The talking was already in progress when the teacher came ' + TIP_PC + '<b>were talking</b>');
+    MIX('g14', 'I ___ Tom since I was five.', ['knew', 'was knowing', 'have known', 'have been knowing'], 2, '<b>since</b> → present perfect. <b>know</b> is never used with -ing → <b>have known</b>');
+    MIX('g15', 'I ___ him at the shop yesterday.', ['saw', 'was seeing', 'have seen', 'have been seeing'], 0, '<b>yesterday</b> ' + TIP_PS + '<b>saw</b>');
+    MIX('g16', 'He ___ off his bike while he was riding home.', ['fell', 'was falling', 'has fallen', 'has been falling'], 0, 'Falling is the short action that interrupted the long one ' + TIP_PS + '<b>fell</b>');
+    MIX('g17', 'Your eyes are red. ___?', ['Did you cry', 'Were you crying', 'Have you cried', 'Have you been crying'], 3, 'We see the result of an activity that went on until now ' + TIP_PPC + '<b>Have you been crying?</b>');
+    MIX('g18', 'I ___ a horse. I\'d love to try!', ['never rode', 'was never riding', 'have never ridden', 'have never been riding'], 2, '<b>never</b> = in my whole life until now ' + TIP_PP + '<b>have never ridden</b>');
+    MIX('g19', 'We ___ football for two hours. We\'re so tired!', ['played', 'were playing', 'have played', 'have been playing'], 3, 'A long activity until now, that\'s why we\'re tired ' + TIP_PPC + '<b>have been playing</b>');
+    MIX('g20', 'What ___ at 10 pm last night?', ['did you do', 'were you doing', 'have you done', 'have you been doing'], 1, 'In progress at an exact moment in the past ' + TIP_PC + '<b>were you doing</b>');
+    MIX('g21', 'I ___ this book three times.', ['read', 'was reading', 'have read', 'have been reading'], 2, 'How many times, no time said ' + TIP_PP + '<b>have read</b>');
+    MIX('g22', 'They ___ yet.', ['didn\'t arrive', 'weren\'t arriving', 'haven\'t arrived', 'haven\'t been arriving'], 2, '<b>yet</b> ' + TIP_PP + '<b>haven\'t arrived</b>');
+    MIX('g23', 'Last week I ___ a new game.', ['bought', 'was buying', 'have bought', 'have been buying'], 0, '<b>last week</b> ' + TIP_PS + '<b>bought</b>');
+    MIX('g24', 'The phone rang while I ___ a shower.', ['had', 'was having', 'have had', 'have been having'], 1, '<b>while</b> + the long action ' + TIP_PC + '<b>was having</b>');
+    MIX('g25', 'Sorry I\'m late! ___ long?', ['Did you wait', 'Were you waiting', 'Have you waited', 'Have you been waiting'], 3, 'You started waiting in the past and are still here now ' + TIP_PPC + '<b>Have you been waiting…?</b>');
+    MIX('g26', 'It ___ when we left the house, so we took umbrellas.', ['rained', 'was raining', 'has rained', 'has been raining'], 1, 'The rain was in progress when we left ' + TIP_PC + '<b>was raining</b>');
+    MIX('g27', '___ to the USA?', ['Did you ever go', 'Were you ever going', 'Have you ever been', 'Have you ever been going'], 2, '<b>ever</b> ' + TIP_PP + '<b>Have you ever been…?</b>');
+    MIX('g28', 'Tom ___ his leg, so he can\'t play today.', ['broke', 'was breaking', 'has broken', 'has been breaking'], 2, 'Result now (he can\'t play), no time said ' + TIP_PP + '<b>has broken</b>');
+    // G — signální slova
+    var TENSES4 = ['past simple', 'past continuous', 'present perfect', 'present perfect continuous'];
+    var SIG4 = [['yesterday', 0], ['two days ago', 0], ['When did…?', 0], ['while', 1], ['at 8 o\'clock last night', 1],
+     ['ever / never', 2], ['already / just / yet', 2], ['how many times', 2], ['How long…? (still going on)', 3], ['all day (until now)', 3]];
+    var SIG4_TIP = [
+        'It says exactly when → <b>past simple</b>',
+        'Something was in progress at that time → <b>past continuous</b>',
+        'Experience or result, the time is not important → <b>present perfect</b>',
+        'An activity that started in the past and is still going on → <b>present perfect continuous</b>'];
+    SIG4.forEach(function (w, i) {
+        Q.push({ id: 'gs' + i, s: 'G', instr: 'Which tense goes with this?', q: '<b>' + w[0] + '</b>', opts: TENSES4, a: w[1], tip: SIG4_TIP[w[1]] });
+    });
+
     var BY_ID = {};
     Q.forEach(function (q) { BY_ID[q.id] = q; });
 
@@ -801,6 +850,9 @@
             coverAll();
             show(learnEl);
         });
+        btn('anim-btn', '🎞️', 'Which tense when?', 'Animated summary of the four tenses on a timeline. Watch it first!', null, function () {
+            location.href = '../tenses/';
+        });
         btn('full', '🏆', 'Full half-term test', '30 questions from Units 1–4, like the real test.', 'FULL', startFull, false, FULL_SECTIONS);
         Object.keys(SECTIONS).forEach(function (s) {
             var sec = SECTIONS[s];
@@ -971,6 +1023,11 @@
     });
 
     renderMenu();
+    // odkaz z animace časů: ../test-pololetka/#mix spustí rovnou mix časů
+    if (location.hash === '#mix') {
+        history.replaceState(null, '', location.pathname);
+        start('G', pick('G', 12));
+    }
 }());
 </script>
 </body>

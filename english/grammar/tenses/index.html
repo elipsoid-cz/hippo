@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Which tense when?</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../favicon.ico" />
+    <link rel="icon" type="image/png" sizes="16x16" href="../../../favicon-16.png" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --ps: #2563eb;   /* past simple */
+            --pc: #ea8a00;   /* past continuous */
+            --pp: #16a34a;   /* present perfect */
+            --ppc: #9333ea;  /* present perfect continuous */
+            --ink: #2c3e50;
+            --muted: #64748b;
+        }
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ede9fe 0%, #e0f2fe 50%, #fef3c7 100%);
+            min-height: 100vh; padding: 20px 16px; color: var(--ink);
+        }
+        .container { max-width: 820px; margin: 0 auto; }
+        .breadcrumb { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+        .breadcrumb a {
+            display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1.1rem;
+            background: white; color: var(--ink); text-decoration: none; border-radius: 25px;
+            font-weight: 600; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .breadcrumb a:hover { background: #f1c40f; }
+        h1 { text-align: center; font-size: 2.1rem; margin-bottom: 1rem; }
+        .card { background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 18px; }
+
+        /* ── Scéna (SVG) ───────────────────────────── */
+        .stage { width: 100%; height: auto; display: block; overflow: visible; }
+        .stage text { font-family: inherit; }
+        .axis { stroke: #334155; stroke-width: 4; stroke-linecap: round; }
+        .axis-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.2s ease-out forwards; }
+        .lbl { font-size: 15px; font-weight: 700; fill: #94a3b8; letter-spacing: 0.08em; }
+        .now-line { stroke: #ef4444; stroke-width: 2.5; stroke-dasharray: 6 6; }
+        .now-lbl { font-size: 17px; font-weight: 800; fill: #ef4444; }
+        .now-dot { fill: #ef4444; transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-in-out infinite; }
+        .future { opacity: 0.35; }
+
+        .sc { opacity: 0; transition: opacity 0.35s; pointer-events: none; }
+        .s1 .sc1, .s2 .sc2, .s3 .sc3, .s4 .sc4 { opacity: 1; }
+        .s0 .sc0, .sx .scx { opacity: 1; }
+        .mini { font-size: 14px; font-weight: 700; }
+        .lbl { transition: opacity 0.3s; }
+        .sx .lbl:not(.future) { opacity: 0; } /* v shrnutí by PAST kolidoval s popiskem past simple */
+        .sx .scx .a-s1 { animation: fade 0.5s 0.25s both; }
+        .sx .scx .a-s2 { animation: fade 0.5s 0.7s both; }
+        .sx .scx .a-s3 { animation: fade 0.5s 1.15s both; }
+        .sx .scx .a-s4 { animation: fade 0.5s 1.6s both; }
+        .tag { font-size: 18px; font-weight: 700; }
+        .emoji { font-size: 34px; }
+        .small { font-size: 14px; fill: var(--muted); font-weight: 600; }
+
+        /* animace prvků: běží, když scéna dostane třídu sN */
+        .tb { transform-box: fill-box; transform-origin: center; }
+        .tl { transform-box: fill-box; transform-origin: left center; }
+        .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+        .s1 .sc1 .a-pop   { animation: pop 0.6s 0.2s both cubic-bezier(.3,1.6,.5,1); }
+        .s1 .sc1 .a-drop  { animation: drop 0.7s 0.7s both ease-out; }
+        .s1 .sc1 .a-fade  { animation: fade 0.6s 1.4s both; }
+
+        .s2 .sc2 .a-draw  { animation: draw 2.4s 0.2s both linear; }
+        .s2 .sc2 .a-fade1 { animation: fade 0.6s 0.4s both; }
+        .s2 .sc2 .a-zap   { animation: zap 0.45s 2.0s both ease-in; }
+        .s2 .sc2 .a-flash { animation: flash 0.7s 2.4s both; }
+        .s2 .sc2 .a-fade2 { animation: fade 0.6s 2.5s both; }
+
+        .s3 .sc3 .a-pop   { animation: pop 0.6s 0.2s both cubic-bezier(.3,1.6,.5,1); }
+        .s3 .sc3 .a-fade1 { animation: fade 0.6s 0.6s both; }
+        .s3 .sc3 .a-draw  { animation: draw 1.4s 1.2s both ease-in-out; }
+        .s3 .sc3 .a-res   { animation: pop 0.6s 2.6s both cubic-bezier(.3,1.6,.5,1); }
+
+        .s4 .sc4 .a-grow  { animation: grow 2.6s 0.3s both cubic-bezier(.4,0,.2,1); }
+        .s4 .sc4 .a-fade1 { animation: fade 0.6s 0.5s both; }
+        .s4 .sc4 .a-still { animation: fade 0.5s 2.9s both, blink 1.2s 3.4s infinite; }
+        .s4 .sc4 .a-fade2 { animation: fade 0.6s 3.0s both; }
+
+        .s0 .sc0 .a-fade1 { animation: fade 0.6s 1.0s both; }
+
+        @keyframes draw  { to { stroke-dashoffset: 0; } }
+        @keyframes fade  { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pop   { from { transform: scale(0); } to { transform: scale(1); } }
+        @keyframes drop  { from { transform: translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes zap   { from { transform: translateY(-120px); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes flash { 0% { opacity: 0; transform: scale(0.3); } 40% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(1.8); } }
+        @keyframes grow  { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes blink { 50% { opacity: 0.25; } }
+        @keyframes pulse { 50% { transform: scale(1.5); } }
+
+        /* ── Panel s vysvětlením ───────────────────── */
+        .panel { margin-top: 10px; padding: 16px 18px; border-radius: 16px; background: #f8fafc; border-left: 8px solid var(--c, #94a3b8); min-height: 190px; }
+        .panel.enter { animation: panelIn 0.4s both; }
+        @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .p-name { font-size: 1.6rem; font-weight: 800; color: var(--c); }
+        .p-form { display: inline-block; margin: 6px 0 10px; padding: 3px 12px; border-radius: 10px; background: white; border: 2px solid var(--c); font-weight: 700; }
+        .p-ex { font-size: 1.3rem; line-height: 1.5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .p-ex b { color: var(--c); }
+        .p-ex b.ps { color: var(--ps); }
+        .say { border: none; background: white; border-radius: 50%; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .chips span { background: white; border: 2px solid var(--c); color: var(--c); border-radius: 20px; padding: 2px 12px; font-weight: 700; font-size: 0.95rem; }
+        .p-cz { margin-top: 12px; color: var(--muted); font-size: 0.98rem; }
+        .p-text { font-size: 1.15rem; line-height: 1.55; }
+
+        /* ── Shrnutí ───────────────────────────────── */
+        .guide { display: grid; gap: 10px; }
+        .g-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: white; border-left: 8px solid var(--c); opacity: 0; }
+        .g-row.in { animation: panelIn 0.45s both; }
+        .g-q { line-height: 1.45; }
+        .g-q small { display: block; color: var(--muted); }
+        .g-a { font-weight: 800; color: var(--c); text-align: right; white-space: nowrap; }
+        .g-a span { display: block; font-weight: 600; font-size: 0.85rem; color: var(--muted); }
+        .cta { display: block; text-align: center; margin-top: 14px; padding: 14px; border-radius: 14px; background: #8e44ad; color: white; font-weight: 800; font-size: 1.15rem; text-decoration: none; }
+        .cta:hover { filter: brightness(1.08); }
+
+        /* ── Ovládání ──────────────────────────────── */
+        .controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+        .btn { padding: 12px 18px; border: none; border-radius: 14px; font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; background: #8e44ad; color: white; }
+        .btn:disabled { opacity: 0.35; cursor: default; }
+        .btn-light { background: #e2e8f0; color: var(--ink); }
+        .dots { display: flex; gap: 8px; }
+        .dots button { width: 14px; height: 14px; border-radius: 50%; border: none; background: #cbd5e1; cursor: pointer; padding: 0; }
+        .dots button.on { background: #8e44ad; transform: scale(1.25); }
+        .autobar { height: 4px; background: #e2e8f0; border-radius: 2px; overflow: hidden; margin-top: 10px; }
+        .autobar div { height: 100%; width: 0; background: #8e44ad; }
+
+        @media (max-width: 560px) {
+            h1 { font-size: 1.6rem; }
+            .p-name { font-size: 1.3rem; }
+            .p-ex { font-size: 1.1rem; }
+            .g-row { grid-template-columns: 1fr; }
+            .g-a { text-align: left; }
+            .btn { padding: 10px 12px; font-size: 0.95rem; white-space: nowrap; }
+            .card { padding: 10px; }
+            .stage { width: calc(100% + 16px); margin: 0 -8px; }
+            .stage .tag { font-size: 22px; }
+            .stage .small, .stage .mini { font-size: 18px; }
+            .stage .emoji { font-size: 40px; }
+            .dots { gap: 5px; }
+            .dots button { width: 11px; height: 11px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="breadcrumb">
+        <a href="../../../">← Home</a>
+        <a href="../test-pololetka/">📝 Half-term test</a>
+    </div>
+    <h1>🎞️ Which tense when?</h1>
+
+    <div class="card">
+        <svg class="stage s0" id="stage" viewBox="0 0 800 250" role="img" aria-label="Timeline">
+            <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+                </marker>
+                <marker id="arrow-pp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="var(--pp)"/>
+                </marker>
+            </defs>
+
+            <!-- Časová osa (vždy) -->
+            <line class="axis axis-draw" x1="30" y1="180" x2="770" y2="180" pathLength="1" marker-end="url(#arrow)"/>
+            <text class="lbl" x="34" y="214">PAST</text>
+            <text class="lbl future" x="700" y="214">FUTURE</text>
+            <line class="now-line" x1="600" y1="50" x2="600" y2="200"/>
+            <text class="now-lbl" x="600" y="40" text-anchor="middle">NOW</text>
+            <circle class="now-dot" cx="600" cy="180" r="7"/>
+
+            <!-- 0: úvod -->
+            <g class="sc sc0">
+                <text class="emoji a-fade1" x="300" y="130" text-anchor="middle">⏪</text>
+                <text class="small a-fade1" x="300" y="160" text-anchor="middle">the past</text>
+                <text class="emoji a-fade1" x="660" y="130" text-anchor="middle">📍</text>
+                <text class="small a-fade1" x="660" y="160" text-anchor="middle">you are here</text>
+            </g>
+
+            <!-- 1: past simple — jeden bod v minulosti, víme kdy -->
+            <g class="sc sc1">
+                <g class="a-drop">
+                    <rect x="185" y="70" width="130" height="34" rx="17" fill="#dbeafe" stroke="var(--ps)" stroke-width="2"/>
+                    <text class="tag" x="250" y="93" text-anchor="middle" fill="var(--ps)">yesterday</text>
+                    <line x1="250" y1="104" x2="250" y2="166" stroke="var(--ps)" stroke-width="2" stroke-dasharray="4 4"/>
+                </g>
+                <circle class="a-pop tb" cx="250" cy="180" r="14" fill="var(--ps)"/>
+                <g class="a-fade">
+                    <text class="emoji" x="350" y="160">🎬</text>
+                    <text class="small" x="350" y="232">✓ finished</text>
+                </g>
+            </g>
+
+            <!-- 2: past continuous — dlouhý děj + krátké přerušení -->
+            <g class="sc sc2">
+                <path class="draw a-draw" pathLength="1" fill="none" stroke="var(--pc)" stroke-width="7" stroke-linecap="round"
+                      d="M150,180 q10,-16 20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0 t20,0"/>
+                <g class="a-fade1">
+                    <text class="small" x="150" y="225" text-anchor="middle">7 pm</text>
+                    <text class="small" x="430" y="225" text-anchor="middle">9 pm</text>
+                    <text class="emoji" x="150" y="140">📺</text>
+                    <text class="tag" x="195" y="132" fill="var(--pc)">was watching…</text>
+                </g>
+                <g class="a-zap tb">
+                    <path d="M385,95 L368,140 L382,140 L370,172 L398,128 L384,128 L396,95 z" fill="var(--ps)"/>
+                </g>
+                <circle class="a-flash tb" cx="380" cy="180" r="18" fill="none" stroke="var(--ps)" stroke-width="4"/>
+                <g class="a-fade2">
+                    <text class="emoji" x="406" y="98">📞</text>
+                    <text class="tag" x="448" y="90" fill="var(--ps)">rang!</text>
+                </g>
+            </g>
+
+            <!-- 3: present perfect — kdy nevíme, výsledek je teď -->
+            <g class="sc sc3">
+                <circle class="a-pop tb" cx="270" cy="180" r="14" fill="var(--pp)"/>
+                <g class="a-fade1">
+                    <text class="tag" x="270" y="222" text-anchor="middle" fill="var(--pp)">when? ¯\_(ツ)_/¯</text>
+                    <text class="small" x="270" y="242" text-anchor="middle">not important</text>
+                </g>
+                <path class="draw a-draw" pathLength="1" fill="none" stroke="var(--pp)" stroke-width="4" stroke-dasharray="1"
+                      d="M270,165 Q435,30 590,160" marker-end="url(#arrow-pp)"/>
+                <g class="a-res tb">
+                    <text class="emoji" x="655" y="128" text-anchor="middle">🔑❌</text>
+                    <text class="tag" x="655" y="156" text-anchor="middle" fill="var(--pp)">result now</text>
+                </g>
+            </g>
+
+            <!-- 4: present perfect continuous — začalo v minulosti a pořád trvá -->
+            <g class="sc sc4">
+                <rect class="a-grow tl" x="330" y="168" width="270" height="24" rx="12" fill="var(--ppc)"/>
+                <g class="a-fade1">
+                    <text class="small" x="330" y="225" text-anchor="middle">20 minutes ago</text>
+                    <text class="emoji" x="395" y="140">⏳</text>
+                    <text class="tag" x="440" y="132" fill="var(--ppc)">waiting…</text>
+                </g>
+                <g class="a-still">
+                    <line x1="612" y1="180" x2="690" y2="180" stroke="var(--ppc)" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 14"/>
+                </g>
+                <g class="a-fade2">
+                    <text class="tag" x="650" y="235" text-anchor="middle" fill="var(--ppc)">still going on!</text>
+                </g>
+            </g>
+            <!-- shrnutí: všechny čtyři časy na jedné ose -->
+            <g class="sc scx">
+                <g class="a-s1">
+                    <circle cx="120" cy="180" r="10" fill="var(--ps)"/>
+                    <text class="mini" x="120" y="226" text-anchor="middle" fill="var(--ps)">past simple</text>
+                </g>
+                <g class="a-s2">
+                    <path fill="none" stroke="var(--pc)" stroke-width="6" stroke-linecap="round"
+                          d="M200,180 q10,-14 20,0 t20,0 t20,0 t20,0 t20,0 t20,0"/>
+                    <text class="mini" x="260" y="226" text-anchor="middle" fill="var(--pc)">past continuous</text>
+                </g>
+                <g class="a-s3">
+                    <circle cx="390" cy="180" r="10" fill="var(--pp)"/>
+                    <path fill="none" stroke="var(--pp)" stroke-width="3" d="M390,168 Q490,70 588,164" marker-end="url(#arrow-pp)"/>
+                    <text class="mini" x="390" y="226" text-anchor="middle" fill="var(--pp)">present perfect</text>
+                </g>
+                <g class="a-s4">
+                    <rect x="470" y="172" width="130" height="16" rx="8" fill="var(--ppc)"/>
+                    <text class="mini" x="535" y="246" text-anchor="middle" fill="var(--ppc)">PP continuous</text>
+                </g>
+            </g>
+        </svg>
+
+        <div class="panel" id="panel"></div>
+
+        <div class="autobar"><div id="autobar"></div></div>
+        <div class="controls">
+            <button class="btn btn-light" id="prev">← Back</button>
+            <div class="dots" id="dots"></div>
+            <div>
+                <button class="btn btn-light" id="play" title="Play automatically">▶</button>
+                <button class="btn" id="next">Next →</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    var SCENES = [
+        { name: 'Four tenses, one timeline', c: '#8e44ad',
+          text: 'Every tense has its own place on the timeline. Watch where each one lives, then practise!',
+          cz: 'Čtyři časy na jedné časové ose. Sleduj, kam který patří.' },
+        { name: 'Past simple', c: 'var(--ps)', form: 'verb + -ed · or the 2nd form (went, saw)',
+          ex: 'I <b>watched</b> a film yesterday.', say: 'I watched a film yesterday.',
+          signals: ['yesterday', 'last week', 'two days ago', 'in 2020', 'When…?'],
+          cz: 'Víme, KDY přesně se to stalo, a je to hotové.' },
+        { name: 'Past continuous', c: 'var(--pc)', form: 'was / were + -ing',
+          ex: 'I <b>was watching</b> TV when the phone <b class="ps">rang</b>.', say: 'I was watching TV when the phone rang.',
+          signals: ['while', 'when', 'at 8 o\'clock yesterday', 'all evening'],
+          cz: 'Dlouhý děj v minulosti zrovna probíhal. Přerušilo ho něco krátkého (past simple).' },
+        { name: 'Present perfect', c: 'var(--pp)', form: 'have / has + 3rd form',
+          ex: 'I <b>have lost</b> my keys.', say: 'I have lost my keys.',
+          signals: ['ever', 'never', 'already', 'just', 'yet', 'since', 'for', 'how many times'],
+          cz: 'Kdy se to stalo, není důležité. Důležitý je zážitek nebo výsledek teď.' },
+        { name: 'Present perfect continuous', c: 'var(--ppc)', form: 'have / has + been + -ing',
+          ex: 'I <b>have been waiting</b> for 20 minutes.', say: 'I have been waiting for twenty minutes.',
+          signals: ['How long…?', 'for', 'since', 'all day'],
+          cz: 'Začalo to v minulosti a pořád to trvá.' },
+        { summary: true }
+    ];
+
+    var GUIDE = [
+        { c: 'var(--ps)', q: 'Do you say <b>when</b> it happened?', s: 'yesterday, ago, last week, in 2020', a: 'Past simple', f: 'I watched' },
+        { c: 'var(--pc)', q: 'Was it <b>in progress</b> at a moment in the past?', s: 'while, at 8 o\'clock yesterday', a: 'Past continuous', f: 'I was watching' },
+        { c: 'var(--pp)', q: 'Is it an <b>experience</b> or a <b>result now</b>? When is not important.', s: 'ever, never, already, just, yet', a: 'Present perfect', f: 'I have watched' },
+        { c: 'var(--ppc)', q: 'Did it start in the past and is it <b>still going on</b>?', s: 'How long…? for, since, all day', a: 'PP continuous', f: 'I have been watching' }
+    ];
+
+    var stage = document.getElementById('stage');
+    var panel = document.getElementById('panel');
+    var dots = document.getElementById('dots');
+    var prevBtn = document.getElementById('prev');
+    var nextBtn = document.getElementById('next');
+    var playBtn = document.getElementById('play');
+    var autobar = document.getElementById('autobar');
+    var cur = 0;
+    var timer = null;
+    var SCENE_MS = 9000;
+
+    SCENES.forEach(function (s, i) {
+        var d = document.createElement('button');
+        d.setAttribute('aria-label', 'Scene ' + (i + 1));
+        d.addEventListener('click', function () { stopAuto(); go(i); });
+        dots.appendChild(d);
+    });
+
+    function speak(text) {
+        if (!window.speechSynthesis) return;
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-GB';
+        u.rate = 0.85;
+        speechSynthesis.speak(u);
+    }
+
+    function render(s) {
+        if (s.summary) {
+            panel.style.setProperty('--c', '#8e44ad');
+            panel.innerHTML = '<div class="p-name">Which tense? Ask yourself:</div><div class="guide" style="margin-top:10px">' +
+                GUIDE.map(function (g) {
+                    return '<div class="g-row" style="--c:' + g.c + '"><div class="g-q">' + g.q + '<small>' + g.s + '</small></div>' +
+                        '<div class="g-a">' + g.a + '<span>' + g.f + '</span></div></div>';
+                }).join('') + '</div>' +
+                '<a class="cta" href="../test-pololetka/#mix">🔀 Practise mixed tenses →</a>';
+            Array.prototype.forEach.call(panel.querySelectorAll('.g-row'), function (r, i) {
+                setTimeout(function () { r.classList.add('in'); }, 250 + i * 450);
+            });
+            return;
+        }
+        panel.style.setProperty('--c', s.c);
+        panel.innerHTML = '<div class="p-name">' + s.name + '</div>' +
+            (s.form ? '<div class="p-form">' + s.form + '</div>' : '') +
+            (s.ex ? '<div class="p-ex"><span>' + s.ex + '</span><button class="say" title="Listen">🔊</button></div>' : '') +
+            (s.text ? '<div class="p-text" style="margin-top:8px">' + s.text + '</div>' : '') +
+            (s.signals ? '<div class="chips">' + s.signals.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div>' : '') +
+            '<div class="p-cz">🇨🇿 ' + s.cz + '</div>';
+        var say = panel.querySelector('.say');
+        if (say) say.addEventListener('click', function () { speak(s.say); });
+    }
+
+    function go(i) {
+        cur = Math.max(0, Math.min(SCENES.length - 1, i));
+        // shrnutí: osa zůstane, scény se schovají
+        stage.setAttribute('class', 'stage s' + (SCENES[cur].summary ? 'x' : cur));
+        panel.classList.remove('enter');
+        void panel.offsetWidth; // restart animace panelu
+        panel.classList.add('enter');
+        render(SCENES[cur]);
+        Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === cur); });
+        prevBtn.disabled = cur === 0;
+        nextBtn.disabled = cur === SCENES.length - 1;
+        if (timer) restartBar();
+    }
+
+    // ── Automatické přehrávání ("video") ──
+    function restartBar() {
+        autobar.style.transition = 'none';
+        autobar.style.width = '0';
+        void autobar.offsetWidth;
+        autobar.style.transition = 'width ' + SCENE_MS + 'ms linear';
+        autobar.style.width = '100%';
+    }
+    function startAuto() {
+        playBtn.textContent = '⏸';
+        if (cur === SCENES.length - 1) go(0);
+        timer = setInterval(function () {
+            if (cur >= SCENES.length - 1) { stopAuto(); return; }
+            go(cur + 1);
+        }, SCENE_MS);
+        restartBar();
+    }
+    function stopAuto() {
+        clearInterval(timer);
+        timer = null;
+        playBtn.textContent = '▶';
+        autobar.style.transition = 'none';
+        autobar.style.width = '0';
+    }
+
+    prevBtn.addEventListener('click', function () { stopAuto(); go(cur - 1); });
+    nextBtn.addEventListener('click', function () { stopAuto(); go(cur + 1); });
+    playBtn.addEventListener('click', function () { if (timer) stopAuto(); else startAuto(); });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { stopAuto(); go(cur + 1); }
+        else if (e.key === 'ArrowLeft') { stopAuto(); go(cur - 1); }
+        else if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+    });
+
+    go(0);
+}());
+</script>
+</body>
+</html>
