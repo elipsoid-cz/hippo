@@ -2740,6 +2740,8 @@ async function loadLeaderboard() {
         snap.forEach(doc => scores.push({ id: doc.id, ...doc.data() }));
 
         const isMastery = scores.some(s => s.masteredCount !== undefined);
+        const currentWords = setsData[setId] && setsData[setId].words ? setsData[setId].words.length : null;
+        const isOldVersion = (s) => currentWords !== null && s.total !== currentWords;
 
         if (isMastery) {
             // Mastery sort: masteredCount desc, date asc (first achiever wins tiebreaker)
@@ -2749,14 +2751,18 @@ async function loadLeaderboard() {
                 return (a.date || '').localeCompare(b.date || '');
             });
         } else {
-            // Regular sort: score% desc, totalAttempts asc, bestStreak desc, date asc
+            // Regular sort (stejně jako engine.js): score% desc, chyby asc, počet slov desc, bestStreak desc, date asc
+            // Starší verze setu (jiný počet slov) jdou pod aktuální
+            const mistakesOf = (e) => e.wrongAttempts != null ? e.wrongAttempts
+                : e.totalAttempts != null ? e.totalAttempts - e.total : Infinity;
             scores.sort((a, b) => {
+                if (isOldVersion(a) !== isOldVersion(b)) return isOldVersion(a) ? 1 : -1;
                 const aPct = a.total > 0 ? a.score / a.total : 0;
                 const bPct = b.total > 0 ? b.score / b.total : 0;
                 if (bPct !== aPct) return bPct - aPct;
-                const aAtt = a.totalAttempts || 999;
-                const bAtt = b.totalAttempts || 999;
-                if (aAtt !== bAtt) return aAtt - bAtt;
+                const aMis = mistakesOf(a), bMis = mistakesOf(b);
+                if (aMis !== bMis) return aMis < bMis ? -1 : 1;
+                if ((b.total || 0) !== (a.total || 0)) return (b.total || 0) - (a.total || 0);
                 const aStr = a.bestStreak || 0;
                 const bStr = b.bestStreak || 0;
                 if (bStr !== aStr) return bStr - aStr;
@@ -2791,9 +2797,10 @@ async function loadLeaderboard() {
                 </tr>`;
             } else {
                 const pct = s.total > 0 ? Math.round(s.score / s.total * 100) : 0;
-                return `<tr>
-                    <td><span class="rank-num ${rc}">${i + 1}</span></td>
-                    <td><strong>${escHtml(s.nickname || s.id)}</strong></td>
+                const old = isOldVersion(s);
+                return `<tr${old ? ' style="opacity:0.6;"' : ''}>
+                    <td><span class="rank-num ${old ? '' : rc}">${i + 1}</span></td>
+                    <td><strong>${escHtml(s.nickname || s.id)}</strong>${old ? ` <span class="badge badge-secondary" title="Starší verze setu">${s.total} slov</span>` : ''}</td>
                     <td><span class="badge badge-${pct >= 80 ? 'success' : pct >= 50 ? 'warning' : 'danger'}">${pct}%</span></td>
                     <td>${s.score || 0} / ${s.total || 0}</td>
                     <td class="col-attempts">${s.totalAttempts || '-'}</td>

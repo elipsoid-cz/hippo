@@ -240,6 +240,34 @@ var SpellingBeeEngine = (function () {
             .collection("scores").doc(nicknameKey);
     }
 
+    // Počet chyb záznamu; starší záznamy nemají wrongAttempts → odhad z totalAttempts
+    function entryMistakes(e) {
+        if (e.wrongAttempts != null) return e.wrongAttempts;
+        if (e.totalAttempts != null) return e.totalAttempts - e.total;
+        return Infinity;
+    }
+
+    // Výsledek ze starší verze setu (jiný počet slov, např. před rozšířením)
+    function isOldVersion(e) {
+        return e.total !== config.words.length;
+    }
+
+    // Pořadí bez data: aktuální verze setu → score% desc → chyby asc → počet slov desc → bestStreak desc.
+    // Starší verze jdou pod aktuální: rozšířený set je nová výzva, staré výsledky jen nemažeme.
+    // Chyby místo pokusů: kdo zvládne víc slov, nesmí prohrát.
+    // < 0 = a je lepší, 0 = shoda (stejné místo)
+    function compareScores(a, b) {
+        var oldA = isOldVersion(a), oldB = isOldVersion(b);
+        if (oldA !== oldB) return oldA ? 1 : -1;
+        var pctA = a.score / a.total;
+        var pctB = b.score / b.total;
+        if (pctB !== pctA) return pctB - pctA;
+        var mA = entryMistakes(a), mB = entryMistakes(b);
+        if (mA !== mB) return mA < mB ? -1 : 1;
+        if (b.total !== a.total) return b.total - a.total;
+        return (b.bestStreak || 0) - (a.bestStreak || 0);
+    }
+
     function saveScore(nickname, callback) {
         if (!db || !nickname) { if (callback) callback(); return; }
         var key = nickname.toLowerCase().trim();
@@ -257,15 +285,7 @@ var SpellingBeeEngine = (function () {
 
         docRef.get().then(function (doc) {
             if (doc.exists) {
-                var existing = doc.data();
-                var newPct = state.score / state.currentWords.length;
-                var oldPct = existing.score / existing.total;
-                var oldAttempts = existing.totalAttempts || Infinity;
-                // Better = higher %, or same % with fewer attempts, or same both with higher streak
-                var dominated = newPct > oldPct ||
-                    (newPct === oldPct && state.totalAttempts < oldAttempts) ||
-                    (newPct === oldPct && state.totalAttempts === oldAttempts && state.bestStreak > (existing.bestStreak || 0));
-                if (!dominated) {
+                if (compareScores(newData, doc.data()) >= 0) {
                     if (callback) callback();
                     return;
                 }
@@ -352,14 +372,7 @@ var SpellingBeeEngine = (function () {
                 } else {
                     // Standard sort for regular sets
                     entries.sort(function (a, b) {
-                        var pctA = a.score / a.total;
-                        var pctB = b.score / b.total;
-                        if (pctB !== pctA) return pctB - pctA;
-                        var attA = a.totalAttempts || Infinity;
-                        var attB = b.totalAttempts || Infinity;
-                        if (attA !== attB) return attA - attB;
-                        if ((b.bestStreak || 0) !== (a.bestStreak || 0)) return (b.bestStreak || 0) - (a.bestStreak || 0);
-                        return new Date(a.date) - new Date(b.date);
+                        return compareScores(a, b) || (new Date(a.date) - new Date(b.date));
                     });
                 }
                 callback(entries);
@@ -522,20 +535,16 @@ var SpellingBeeEngine = (function () {
                     badge;
             } else {
                 // --- Standard leaderboard row ---
-                if (i > 0) {
-                    var prev = entries[i - 1];
-                    var samePct = (entry.score / entry.total) === (prev.score / prev.total);
-                    var sameAttempts = (entry.totalAttempts || Infinity) === (prev.totalAttempts || Infinity);
-                    var sameStreak = (entry.bestStreak || 0) === (prev.bestStreak || 0);
-                    if (!samePct || !sameAttempts || !sameStreak) {
-                        displayRank = i + 1;
-                    }
+                if (i > 0 && compareScores(entry, entries[i - 1]) !== 0) {
+                    displayRank = i + 1;
                 }
-                var rank = displayRank <= 3 ? medalEmoji[displayRank - 1] : displayRank + ".";
+                var oldVersion = isOldVersion(entry);
+                // Medaile jen za aktuální verzi setu
+                var rank = (displayRank <= 3 && !oldVersion) ? medalEmoji[displayRank - 1] : displayRank + ".";
                 var pct = Math.round((entry.score / entry.total) * 100);
                 // wrongAttempts = přesný počet chyb; starší záznamy ho nemají → odhad z totalAttempts
-                var mistakes = (entry.wrongAttempts != null) ? entry.wrongAttempts
-                    : (entry.totalAttempts != null) ? (entry.totalAttempts - entry.total) : null;
+                var mistakes = entryMistakes(entry);
+                if (mistakes === Infinity) mistakes = null;
                 var extraHtml;
                 if (pct === 100) {
                     extraHtml = '<span class="lb-perfect-label">\uD83C\uDFAF Perfect!</span>';
@@ -554,11 +563,14 @@ var SpellingBeeEngine = (function () {
                 var mistakeWord = (mistakes === 1) ? '1 mistake' : (mistakes > 1 ? mistakes + ' mistakes' : 'no mistakes');
                 var tooltip = entry.nickname + ' \u2014 ' + entry.score + '/' + entry.total + ' correct'
                     + (entry.bestStreak >= 3 ? ' \u00B7 best streak: ' + entry.bestStreak : '')
-                    + ' \u00B7 ' + mistakeWord;
+                    + ' \u00B7 ' + mistakeWord
+                    + (oldVersion ? ' \u00B7 older version of this set (' + entry.total + ' words)' : '');
                 row.title = tooltip;
+                if (oldVersion) row.classList.add("leaderboard-old");
                 row.innerHTML =
                     '<span class="lb-rank">' + rank + '</span>' +
                     '<span class="lb-name">' + entry.nickname + '</span>' +
+                    (oldVersion ? '<span class="lb-old-badge">' + entry.total + ' words</span>' : '') +
                     '<span class="lb-score">' + pct + '%</span>' + extraHtml;
             }
 
