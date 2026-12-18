@@ -112,6 +112,7 @@
         .bar-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
         .instruction { color: var(--muted); font-size: 0.95rem; margin-bottom: 8px; }
         .question { font-size: 1.45rem; font-weight: 600; line-height: 1.45; margin-bottom: 20px; }
+        .question .clock { display: block; margin: 0 auto; }
         .question .blank { display: inline-block; min-width: 70px; border-bottom: 3px solid var(--accent); color: var(--accent); text-align: center; }
         .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .options.two { grid-template-columns: 1fr; }
@@ -224,7 +225,7 @@
 
     <div class="header">
         <h1>📝 Half-term Test</h1>
-        <div class="subtitle">Units 1–4: past simple · too much / not enough · present perfect (+ continuous) · past continuous</div>
+        <div class="subtitle">Units 1–4: every / some / no · past simple · present perfect · past continuous · telling the time</div>
         <div class="countdown" id="countdown"></div>
     </div>
 
@@ -259,21 +260,27 @@
     <!-- GRAMMAR RULES -->
     <div id="rules-view" class="card rules hidden">
         <h2>📘 Grammar rules</h2>
-                <h4>Past simple (Unit 1)</h4>
+                <h4>every / some / no + where / place / body / time (Unit 1)</h4>
+                <table>
+                    <tr><th></th><th>-where / -place<br><small>(a place)</small></th><th>-body<br><small>(a person)</small></th><th>-time<br><small>(a time)</small></th></tr>
+                    <tr><td><b>every</b> = all</td><td>every<b>where</b>, every<b>place</b></td><td>every<b>body</b></td><td>every <b>time</b></td></tr>
+                    <tr><td><b>some</b> = I don't know which</td><td>some<b>where</b>, some<b>place</b></td><td>some<b>body</b></td><td>some<b>time</b></td></tr>
+                    <tr><td><b>no</b> = zero</td><td>no<b>where</b>, no <b>place</b></td><td>no<b>body</b></td><td>no <b>time</b></td></tr>
+                </table>
+                <ul style="margin-top:8px">
+                    <li>One word: <i>everywhere, somewhere, nowhere, everybody, somebody, nobody, someplace, sometime</i> · two words: <i>no place, every time, no time</i></li>
+                    <li><b>-place</b> means the same as <b>-where</b>: <i>someplace = somewhere</i> (American English)</li>
+                    <li>After <b>everybody / somebody / nobody</b> the verb is <u>singular</u>: <i>Everybody <b>is</b> here. Nobody <b>knows</b>.</i></li>
+                    <li><b>nobody / nowhere</b> already mean “no”, so the verb stays positive: <i>I saw <b>nobody</b>.</i> ✗ <i>I didn't see nobody.</i></li>
+                    <li><b>sometime</b> = at some time (one day) · <b>sometimes</b> = not often, now and then</li>
+                </ul>
+
+                <h4>Past simple (Unit 2)</h4>
                 <ul>
                     <li>Statement: <i>I <b>played</b>, I <b>went</b></i> (regular verbs add -ed, irregular verbs you have to learn)</li>
                     <li>Question: <b>Did</b> + base form: <i>Did you <b>cook</b> yesterday?</i></li>
                     <li>Negative: <b>didn't</b> + base form: <i>I didn't <b>swim</b> yesterday.</i></li>
                     <li>After <b>did / didn't</b>, never use <i>went, swam, found</i>!</li>
-                </ul>
-
-                <h4>much / many / enough (Unit 2)</h4>
-                <ul>
-                    <li><b>many</b> + things you can count: <i>many apples, many people, many questions</i></li>
-                    <li><b>much</b> + things you can't count: <i>much milk, much time, much money, much homework</i></li>
-                    <li><b>too many / too much</b> = more than is good</li>
-                    <li><b>enough</b> = as much as you need · <b>not enough</b> = less than you need</li>
-                    <li>Watch out: <b>enough</b> goes <u>after</u> an adjective: <i>tall enough</i>, but <u>before</u> a noun: <i>enough money</i></li>
                 </ul>
 
                 <h4>Present perfect (Unit 3)</h4>
@@ -311,6 +318,7 @@
                     <li>Negative: <i>She <b>wasn't</b> sleeping. We <b>weren't</b> listening.</i></li>
                     <li>Question: <i><b>Were</b> you sleeping? <b>Was</b> he running? What <b>were</b> you doing at 8 o'clock?</i></li>
                     <li>We use it for an action that was <u>in progress</u> at a time in the past: <i>At 7 pm I <b>was having</b> dinner.</i></li>
+                    <li>…or to show that something went on for a <u>long time</u>: <i>I <b>was waiting</b> for the bus for hours. It <b>was raining</b> all day.</i></li>
                 </ul>
                 <p style="margin-top:6px"><b>-ing spelling:</b> make → <b>making</b> (drop e) · swim → <b>swimming</b> (double the last letter) · lie → <b>lying</b> · play → <b>playing</b></p>
 
@@ -323,6 +331,33 @@
                 <ul style="margin-top:8px">
                     <li><b>when</b> + past simple (the short action): <i>…<b>when</b> the phone rang.</i></li>
                     <li><b>while</b> + past continuous (the long action): <i><b>While</b> I was cooking…</i></li>
+                    <li>Two long actions at the same time → <b>both</b> past continuous: <i><b>While</b> I <b>was cooking</b>, my brother <b>was watching</b> TV.</i></li>
+                </ul>
+
+                <h4>Telling the time</h4>
+                <table>
+                    <tr><th>Time</th><th>We say</th></tr>
+                    <tr><td>7:00</td><td>seven <b>o'clock</b></td></tr>
+                    <tr><td>7:05 · 7:10 · 7:20 · 7:25</td><td>five / ten / twenty / twenty-five <b>past</b> seven</td></tr>
+                    <tr><td>7:15</td><td>(a) <b>quarter past</b> seven</td></tr>
+                    <tr><td>7:30</td><td><b>half past</b> seven <small>(Czech: půl osmé!)</small></td></tr>
+                    <tr><td>7:45</td><td>(a) <b>quarter to</b> eight</td></tr>
+                    <tr><td>7:35 · 7:40 · 7:50 · 7:55</td><td>twenty-five / twenty / ten / five <b>to</b> eight</td></tr>
+                </table>
+                <ul style="margin-top:8px">
+                    <li>Minutes 1–30 → <b>past</b> this hour · minutes 31–59 → <b>to</b> the next hour</li>
+                    <li><b>o'clock</b> only for full hours: <i>nine o'clock</i>, never <i>nine thirty o'clock</i></li>
+                    <li>Other minutes: say <b>minutes</b>: <i>2:07 = seven <b>minutes</b> past two</i></li>
+                    <li><i>What <b>time</b> is it? — It's half past three.</i> · <b>at</b> + time: <i>School starts <b>at</b> eight o'clock.</i></li>
+                </ul>
+
+                <h4>much / many / enough <small>(extra practice, not in the half-term test)</small></h4>
+                <ul>
+                    <li><b>many</b> + things you can count: <i>many apples, many people, many questions</i></li>
+                    <li><b>much</b> + things you can't count: <i>much milk, much time, much money, much homework</i></li>
+                    <li><b>too many / too much</b> = more than is good</li>
+                    <li><b>enough</b> = as much as you need · <b>not enough</b> = less than you need</li>
+                    <li>Watch out: <b>enough</b> goes <u>after</u> an adjective: <i>tall enough</i>, but <u>before</u> a noun: <i>enough money</i></li>
                 </ul>
 
         <div class="actions">
@@ -406,12 +441,13 @@
 (function () {
     'use strict';
 
-    var TEST_DATE = null; // přesné datum pololetky zatím neznáme (leden 2027): new Date(2027, 0, D)
+    var TEST_DATE = new Date(2027, 0, 12); // úterý 12. 1. 2027 (podle mailu učitelky)
     // chyby a „procvičeno“ sdílí s testem na 1. 12. (stejná id otázek), ať se pokrok přenese
     var MISTAKES_KEY = 'hippo-test-2026-12-01-mistakes';
     var BEST_KEY = 'hippo-test-pololetka-best';
     var DONE_KEY = 'hippo-test-2026-12-01-done'; // otázky aspoň jednou zodpovězené správně
-    var FULL_SECTIONS = ['B', 'A', 'C', 'E', 'D', 'F'];
+    // podle mailu: Unit 1 every/some/no, 2 past simple, 3 present perfect, 4 past continuous + hodiny
+    var FULL_SECTIONS = ['W', 'B', 'C', 'D', 'F', 'H'];
 
     // ── Slovesa: [základ, past simple, past participle] ──────────────
     var VERBS = [
@@ -433,12 +469,14 @@
 
     // pořadí = pořadí v menu (podle unit)
     var SECTIONS = {
-        B: { name: 'Past simple', icon: '⏮️', desc: 'Unit 1. Statements, questions with did, negatives with didn\'t.' },
-        A: { name: 'much / many / enough', icon: '🥛', desc: 'Unit 2. Countable or uncountable? Too much, too many, enough, not enough.' },
+        W: { name: 'every / some / no', icon: '🔍', desc: 'Unit 1. everywhere, somebody, nobody, someplace, every time, no time…' },
+        B: { name: 'Past simple', icon: '⏮️', desc: 'Unit 2. Statements, questions with did, negatives with didn\'t.' },
+        A: { name: 'much / many / enough', icon: '🥛', desc: 'Countable or uncountable? Too much, too many, enough, not enough.' },
         C: { name: 'Present perfect', icon: '✅', desc: 'Unit 3. have / has + 3rd form. ever, never, always, already, just, yet, since, for.' },
         E: { name: 'Present perfect continuous', icon: '⏳', desc: 'Unit 3. have / has + been + -ing. I have read or I have been reading?' },
         D: { name: 'Present perfect or past simple?', icon: '⚖️', desc: 'Unit 3. yesterday, ago, last week… or ever, never, yet?' },
         F: { name: 'Past continuous', icon: '🎬', desc: 'Unit 4. was / were + -ing. when / while with the past simple.' },
+        H: { name: 'Telling the time', icon: '🕒', desc: 'o\'clock, quarter past, half past, quarter to.' },
         G: { name: 'Choose the tense', icon: '🔀', desc: 'Past simple, past continuous, present perfect or present perfect continuous?' }
     };
 
@@ -473,6 +511,34 @@
         { id: 'a20', s: 'A', q: 'Tom is 1 metre tall. He isn\'t tall ___ to ride the rollercoaster.', opts: ['many', 'much', 'enough', 'too'], a: 2, tip: '<b>enough</b> goes <u>after</u> an adjective: <i>tall enough, old enough</i>' },
         { id: 'a21', s: 'A', q: 'There was ___ snow, so we couldn\'t drive to school.', opts: MMO, a: 1, tip: '<i>snow</i> ' + TIP_U + ', and there was more than is good → <b>too much</b>' }
     ];
+
+    // W — every / some / no + where / place / body / time (Unit 1; may / might učitelka do testu nedá)
+    var EW = ['everywhere', 'somewhere', 'nowhere'];
+    var EB = ['everybody', 'somebody', 'nobody'];
+    Q.push(
+        { id: 'w1', s: 'W', q: 'I can\'t find my keys. I\'ve looked ___!', opts: EW, a: 0, tip: 'In all places → <b>everywhere</b>' },
+        { id: 'w2', s: 'W', q: '___ is at the door. Can you open it, please?', opts: ['Everybody', 'Somebody', 'Nobody'], a: 1, tip: 'A person, but we don\'t know who → <b>somebody</b>' },
+        { id: 'w3', s: 'W', q: 'The classroom was empty. There was ___ there.', opts: EB, a: 2, tip: 'Zero people → <b>nobody</b>' },
+        { id: 'w4', s: 'W', q: '___ in my class likes pizza. All 25 of us!', opts: ['Everybody', 'Somebody', 'Nobody'], a: 0, tip: 'All the people → <b>everybody</b>' },
+        { id: 'w5', s: 'W', q: 'Let\'s go ___ nice for dinner tonight.', opts: EW, a: 1, tip: 'A place, but we don\'t know which yet → <b>somewhere</b>' },
+        { id: 'w6', s: 'W', q: 'All the chairs are taken. There\'s ___ to sit.', opts: EW, a: 2, tip: 'Zero places → <b>nowhere</b>' },
+        { id: 'w7', s: 'W', q: '___ I see you, you are eating!', opts: ['Every time', 'Sometime', 'No time'], a: 0, tip: 'All the times → <b>every time</b> (two words)' },
+        { id: 'w8', s: 'W', q: 'I\'m so busy today. I have ___ to play.', opts: ['every time', 'sometime', 'no time'], a: 2, tip: 'Zero time → <b>no time</b>' },
+        { id: 'w9', s: 'W', q: 'Let\'s meet ___ next week.', opts: ['every time', 'sometime', 'no time'], a: 1, tip: 'At some time, we don\'t know when yet → <b>sometime</b>' },
+        { id: 'w10', s: 'W', q: 'Everybody ___ happy today.', opts: ['is', 'are'], a: 0, tip: 'After <b>everybody</b> the verb is singular → <b>is</b>' },
+        { id: 'w11', s: 'W', q: 'Nobody ___ the answer.', opts: ['know', 'knows'], a: 1, tip: 'After <b>nobody</b> the verb is singular (like he / she) → <b>knows</b>' },
+        { id: 'w12', s: 'W', instr: 'Which sentence is correct?', q: 'There was no one in the park.', opts: ['I saw nobody.', 'I didn\'t see nobody.'], a: 0, tip: '<b>nobody</b> already means “no”, so the verb stays positive → <b>I saw nobody.</b>' },
+        { id: 'w13', s: 'W', q: 'There\'s ___ like home.', opts: ['no place', 'no time', 'nobody'], a: 0, tip: 'Zero places → <b>no place</b> (two words) = nowhere' },
+        { id: 'w14', s: 'W', q: 'I want to live ___ warm, maybe in Spain or Italy.', opts: ['everyplace', 'someplace', 'no place'], a: 1, tip: 'A place, we don\'t know which → <b>someplace</b> (= somewhere)' },
+        { id: 'w15', s: 'W', q: 'My cat is hiding ___ in the house, but I don\'t know where.', opts: EW, a: 1, tip: 'A place, but we don\'t know which → <b>somewhere</b>' },
+        { id: 'w16', s: 'W', q: '___ took my pencil! Who was it?', opts: ['Everybody', 'Somebody', 'Nobody'], a: 1, tip: 'One person, we don\'t know who → <b>somebody</b>' },
+        { id: 'w17', s: 'W', q: 'I told ___ about the party: my mum, my dad and all my friends.', opts: EB, a: 0, tip: 'All the people → <b>everybody</b>' },
+        { id: 'w18', s: 'W', q: 'This app works ___: at home, at school and on the bus.', opts: EW, a: 0, tip: 'In all places → <b>everywhere</b>' },
+        { id: 'w19', s: 'W', instr: 'Which is spelled correctly?', q: 'A person, but we don\'t know who:', opts: ['some body', 'somebody', 'some-body'], a: 1, tip: '<b>somebody</b> is one word' },
+        { id: 'w20', s: 'W', type: 'type', instr: 'Write one word.', q: 'Not one person came to the party. <span class="blank">___</span> came.', a: ['nobody', 'no one', 'noone'], tip: 'Zero people → <b>Nobody</b> came.' },
+        { id: 'w21', s: 'W', type: 'type', instr: 'Write one word.', q: 'I looked in every room, but my phone was <span class="blank">___</span>.', a: ['nowhere'], tip: 'In no place → <b>nowhere</b>' },
+        { id: 'w22', s: 'W', type: 'type', instr: 'Write one word.', q: 'I have been to London, Paris, Rome… I\'ve been <span class="blank">___</span>!', a: ['everywhere'], tip: 'In all places → <b>everywhere</b>' }
+    );
 
     // A — countable / uncountable třídění (0 = uncountable, 1 = countable)
     var NOUNS = [['money', 0], ['apples', 1], ['milk', 0], ['time', 0], ['homework', 0], ['people', 1],
@@ -657,7 +723,13 @@
         { id: 'f27', s: 'F', q: 'We were having lunch ___ the doorbell rang.', opts: ['when', 'while'], a: 0, tip: '<b>when</b> + the short action in the past simple (rang)' },
         { id: 'f28', s: 'F', q: '___ we were sleeping, a cat came into the house.', opts: ['When', 'While'], a: 1, tip: '<b>while</b> + the long action in the past continuous (were sleeping)' },
         { id: 'f29', s: 'F', q: 'He ___ off his bike while he was riding to school.', opts: ['fell', 'was falling'], a: 0, tip: 'Falling is the <u>short</u> action → past simple <b>fell</b>' },
-        { id: 'f30', s: 'F', q: 'What were you doing when the lights ___ out?', opts: ['went', 'were going'], a: 0, tip: 'The lights went out suddenly = short action → <b>went</b>' }
+        { id: 'f30', s: 'F', q: 'What were you doing when the lights ___ out?', opts: ['went', 'were going'], a: 0, tip: 'The lights went out suddenly = short action → <b>went</b>' },
+        // dva dlouhé děje současně, důraz na délku
+        { id: 'f31', s: 'F', q: 'While I was cooking, my brother ___ TV.', opts: ['watched', 'was watching'], a: 1, tip: 'Two long actions at the same time → <b>both</b> past continuous: <b>was watching</b>' },
+        { id: 'f32', s: 'F', q: 'My dad was reading ___ my mum was working in the garden.', opts: ['when', 'while'], a: 1, tip: 'Two long actions at the same time → <b>while</b>' },
+        { id: 'f33', s: 'F', type: 'type', instr: PC, q: 'While Tom was playing the piano, Anna <span class="blank">___</span> (sing).', a: ['was singing'], tip: 'Two long actions at the same time → <b>was singing</b>' },
+        { id: 'f34', s: 'F', q: 'Which sentence shows that it took a <u>long time</u>?', opts: ['I waited for the bus.', 'I was waiting for the bus for hours.'], a: 1, tip: 'The past continuous stresses how long it went on → <b>I was waiting… for hours</b>' },
+        { id: 'f35', s: 'F', type: 'type', instr: PC, q: 'They <span class="blank">___</span> (argue) all evening. It was terrible!', a: ['were arguing'], tip: '<b>all evening</b>: it went on for a long time → <b>were arguing</b> (argue → arguing, drop the e)' }
     );
     // F — -ing pravopis: [základ, -ing, pravidlo]
     var ING = [['play', 'playing', 'just add -ing'], ['read', 'reading', 'just add -ing'], ['make', 'making', 'drop the e'],
@@ -669,6 +741,57 @@
     });
     // F — was / were: jen do taháku (jako otázky byly triviální)
     var PRON = [['I', 0], ['he', 0], ['she', 0], ['it', 0], ['my dad', 0], ['you', 1], ['we', 1], ['they', 1], ['my friends', 1], ['Tom and Anna', 1]];
+
+    // H — hodiny (britské: o'clock, quarter past, half past, quarter to)
+    var NUM = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+    var MINW = { 5: 'five', 10: 'ten', 15: 'quarter', 20: 'twenty', 25: 'twenty-five', 30: 'half' };
+    function digital(h, m) { return h + ':' + (m < 10 ? '0' : '') + m; }
+    // všechny přijatelné zápisy: twenty-five / twenty five, a quarter, o'clock / oclock
+    function timeWords(h, m) {
+        if (m === 0) return [NUM[h] + " o'clock", NUM[h] + ' oclock', NUM[h] + " o clock"];
+        var past = m <= 30, mm = past ? m : 60 - m, hh = past ? h : h % 12 + 1;
+        var base = MINW[mm] + (past ? ' past ' : ' to ') + NUM[hh];
+        var out = [base];
+        if (mm === 15) out.push('a ' + base);
+        if (mm === 25) out.push(base.replace('twenty-five', 'twenty five'));
+        return out;
+    }
+    function clockSvg(h, m) {
+        var hand = function (deg, len, w, col) {
+            var r = (deg - 90) * Math.PI / 180;
+            return '<line x1="50" y1="50" x2="' + (50 + len * Math.cos(r)).toFixed(1) + '" y2="' + (50 + len * Math.sin(r)).toFixed(1) +
+                '" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+        };
+        var s = '<svg class="clock" viewBox="0 0 100 100" width="130" height="130"><circle cx="50" cy="50" r="46" fill="white" stroke="#334155" stroke-width="3"/>';
+        for (var i = 1; i <= 12; i++) {
+            var r = (i * 30 - 90) * Math.PI / 180;
+            s += '<text x="' + (50 + 36 * Math.cos(r)).toFixed(1) + '" y="' + (50 + 36 * Math.sin(r) + 3.5).toFixed(1) + '" font-size="10" text-anchor="middle" fill="#334155">' + i + '</text>';
+        }
+        return s + hand((h % 12 + m / 60) * 30, 22, 4.5, '#0f172a') + hand(m * 6, 33, 2.5, '#2563eb') + '<circle cx="50" cy="50" r="3" fill="#0f172a"/></svg>';
+    }
+    // z ručičkových hodin napsat čas slovy
+    [[7, 0], [3, 15], [8, 30], [10, 45], [4, 5], [9, 10], [2, 20], [6, 25], [11, 35], [5, 40], [1, 50], [12, 55]].forEach(function (t) {
+        var w = timeWords(t[0], t[1]);
+        Q.push({ id: 'hc-' + t[0] + '-' + t[1], s: 'H', type: 'type', instr: 'What time is it? Write it in words.', q: clockSvg(t[0], t[1]), rq: 'Clock showing ' + digital(t[0], t[1]), a: w,
+            tip: '<b>' + digital(t[0], t[1]) + '</b> → It\'s <b>' + w[0] + '</b>' });
+    });
+    Q.push(
+        { id: 'h1', s: 'H', q: 'What time is <b>half past seven</b>?', opts: ['6:30', '7:30', '8:30'], a: 1, tip: 'half past seven = 30 minutes <u>after</u> seven → <b>7:30</b> (Czech: půl osmé)' },
+        { id: 'h2', s: 'H', q: 'What time is <b>quarter to nine</b>?', opts: ['8:45', '9:15', '9:45'], a: 0, tip: 'quarter to nine = 15 minutes <u>before</u> nine → <b>8:45</b>' },
+        { id: 'h3', s: 'H', q: 'What time is <b>a quarter past five</b>?', opts: ['4:45', '5:15', '5:45'], a: 1, tip: 'quarter past five = 15 minutes <u>after</u> five → <b>5:15</b>' },
+        { id: 'h4', s: 'H', q: '3:50 = It\'s ten ___ four.', opts: ['past', 'to'], a: 1, tip: 'More than 30 minutes → <b>to</b> the next hour: ten to four' },
+        { id: 'h5', s: 'H', q: '4:20 = It\'s twenty ___ four.', opts: ['past', 'to'], a: 0, tip: '30 minutes or less → <b>past</b> this hour: twenty past four' },
+        { id: 'h6', s: 'H', q: '6:45 = It\'s quarter to ___.', opts: ['six', 'seven'], a: 1, tip: '<b>to</b> counts to the <u>next</u> hour → quarter to <b>seven</b>' },
+        { id: 'h7', s: 'H', q: '2:07 = It\'s ___', opts: ['seven past two.', 'seven minutes past two.', 'two and seven.'], a: 1, tip: 'Not 5, 10, 20 or 25 → say <b>minutes</b>: seven minutes past two' },
+        { id: 'h8', s: 'H', q: 'Which is the same as <b>9:00</b>?', opts: ['nine o\'clock', 'nine hours', 'nine past'], a: 0, tip: 'Full hours → <b>o\'clock</b>' },
+        { id: 'h9', s: 'H', q: 'What ___ is it? — It\'s half past three.', opts: ['hour', 'time', 'clock'], a: 1, tip: '<b>What time is it?</b>' },
+        { id: 'h10', s: 'H', q: 'The film starts ___ six o\'clock.', opts: ['at', 'on', 'in'], a: 0, tip: '<b>at</b> + time: at six o\'clock' },
+        { id: 'h11', s: 'H', type: 'type', instr: 'Correct the mistake. Write the whole sentence.', q: 'It\'s seven thirty o\'clock.', a: ['it\'s half past seven', 'it is half past seven'], tip: 'o\'clock only for full hours → <b>It\'s half past seven.</b>' },
+        { id: 'h12', s: 'H', type: 'type', instr: 'Write the time in words.', q: '11:15', a: ['quarter past eleven', 'a quarter past eleven'], tip: '11:15 → <b>quarter past eleven</b>' },
+        { id: 'h13', s: 'H', type: 'type', instr: 'Write the time in words.', q: '5:45', a: ['quarter to six', 'a quarter to six'], tip: '5:45 → 15 minutes to six → <b>quarter to six</b>' },
+        { id: 'h14', s: 'H', type: 'type', instr: 'Write the time in words.', q: '1:30', a: ['half past one'], tip: '1:30 → <b>half past one</b>' },
+        { id: 'h15', s: 'H', q: 'At <b>half past eight</b> I was having breakfast. What time was it?', opts: ['7:30', '8:30', '9:30'], a: 1, tip: 'half past eight → <b>8:30</b>' }
+    );
 
     // G — mix všech čtyř časů: tvary vždy v pořadí PS, PC, PP, PPC
     var TIP_PS = '→ <b>past simple</b>: ';
@@ -820,7 +943,7 @@
         var days = Math.round((TEST_DATE - today) / 86400000);
         var el = document.getElementById('countdown');
         if (!TEST_DATE) { el.textContent = '🗓️ Half-term test in January'; return; }
-        if (days > 1) el.textContent = '🗓️ Test on ' + TEST_DATE.getDate() + ' January · ' + days + ' days left';
+        if (days > 1) el.textContent = '🗓️ Test on Tuesday ' + TEST_DATE.getDate() + ' January · ' + days + ' days left';
         else if (days === 1) el.textContent = '🗓️ Test is tomorrow! Good luck!';
         else if (days === 0) el.textContent = '🍀 Test is today! Good luck!';
         else el.classList.add('hidden');
@@ -918,11 +1041,12 @@
 
     // sekce seskupené podle unit (pořadí jako v učebnici)
     var UNITS = [
-        { name: 'Unit 1', secs: ['B'] },
-        { name: 'Unit 2', secs: ['A'] },
+        { name: 'Unit 1', secs: ['W'] },
+        { name: 'Unit 2', secs: ['B'] },
         { name: 'Unit 3', secs: ['C', 'E', 'D'] },
-        { name: 'Unit 4', secs: ['F'] },
-        { name: 'All four tenses', secs: ['G'] }
+        { name: 'Unit 4', secs: ['F', 'H'] },
+        { name: 'All four tenses', secs: ['G'] },
+        { name: 'Extra (not in the half-term test)', secs: ['A'] }
     ];
     function mistakesIn(s) { return mistakes.filter(function (id) { return BY_ID[id].s === s && !BY_ID[id].drill; }); }
     function startMistakes(ids) { start('MISTAKES', shuffle(ids.map(function (id) { return BY_ID[id]; }))); }
@@ -992,7 +1116,7 @@
             b.addEventListener('click', onClick);
             testRow.appendChild(b);
         }
-        bigBtn('full', '🏆', 'Full half-term test', '30 questions from Units 1–4, like the real test.',
+        bigBtn('full', '🏆', 'Full half-term test', FULL_SECTIONS.length * 5 + ' questions from Units 1–4, like the real test.',
             best.FULL !== undefined ? '<div class="best">Best: ' + best.FULL + ' %</div>' : '<div class="done-row">Not taken yet</div>', startFull);
         bigBtn('mistakes', '🔁', 'Fix all mistakes (' + mistakes.length + ')',
             mistakes.length ? 'Answer them correctly to remove them from the list.' : 'No mistakes to fix. Great!', '',
@@ -1118,7 +1242,7 @@
 
         var wrong = state.answers.filter(function (a) { return !a.ok; });
         document.getElementById('r-review').innerHTML = wrong.length ? '<h3>Your mistakes</h3>' + wrong.map(function (a) {
-            return '<div class="review-item">' + esc(plain(a.q.q)) + '<br><span class="you">' + esc(a.given) + '</span> → <span class="right">' + esc(answerText(a.q)) + '</span></div>';
+            return '<div class="review-item">' + esc(a.q.rq || plain(a.q.q)) + '<br><span class="you">' + esc(a.given) + '</span> → <span class="right">' + esc(answerText(a.q)) + '</span></div>';
         }).join('') : '<p style="text-align:center">No mistakes! 🎉</p>';
 
         var mBtn = document.getElementById('r-mistakes');
