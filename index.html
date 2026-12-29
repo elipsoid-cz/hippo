@@ -300,10 +300,10 @@
                 <h1><img src="logo_shaggy_transparent.png" alt="HippoBee logo" class="logo-img"><span class="logo-hippo" style="margin-left:0.5rem">Hippo</span><span class="logo-bee">Bee</span></h1>
             </header>
 
-            <a href="english/grammar/test-pololetka/" class="card test-banner" id="test-banner" data-until="2027-01-31">
+            <a href="english/grammar/test-pololetka/" class="card test-banner" id="test-banner" data-until="2027-01-12">
                 <div class="card-icon">📝</div>
                 <div>
-                    <div class="card-title">Half-term Test Prep <span class="badge" id="test-banner-badge">January</span></div>
+                    <div class="card-title">Half-term Test Prep <span class="badge" id="test-banner-badge">12 January</span></div>
                     <div class="card-description">
                         Units 1–4: every / some / no, past simple,
                         present perfect, past continuous and telling the time.
@@ -377,7 +377,7 @@
         </div>
 
         <footer>
-            <small>v1.12.33</small>
+            <small>v1.12.34</small>
         </footer>
 
         <script src="english/spelling-bees/shared/words.js"></script>
@@ -393,7 +393,7 @@
                 if (days < 0) banner.remove();
                 else if (days === 0) badge.textContent = 'Today! 🍀';
                 else if (days === 1) badge.textContent = 'Tomorrow!';
-                // přesné datum pololetky zatím neznáme → jen „January“ (z HTML)
+                else badge.textContent = '12 January · ' + days + ' days left';
             }());
 
             document.addEventListener('DOMContentLoaded', function () {
