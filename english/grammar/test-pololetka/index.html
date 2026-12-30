@@ -885,7 +885,7 @@
     }
     function norm(s) {
         s = String(s).toLowerCase().replace(/[’‘`´]/g, "'").trim();
-        s = s.replace(/[.?!,]+/g, ' ');
+        s = s.replace(/[.?!,…]+/g, ' ');
         // zkrácené tvary bez apostrofu: didnt → didn't
         s = s.replace(/\b(did|do|does|has|have|was|were|is|are|ca|wo)nt\b/g, "$1n't");
         s = s.replace(/\bcan't\b/g, 'can not').replace(/\bwon't\b/g, 'will not');
@@ -899,6 +899,24 @@
         return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
     }
     function plain(html) { var d = document.createElement('div'); d.innerHTML = html; return d.textContent; }
+    // Doplňovačky: vedle chybějících slov uznat i celou větu (nebo jen tu větu, ve které je mezera).
+    function fullSentences(q, a) {
+        if (q.q.indexOf('___') === -1) return [];
+        var text = plain(q.q).replace(/\s*\([^)]*\)/g, ''); // nápovědy v závorce pryč
+        var gaps = text.split('___').length - 1;
+        var parts = gaps === 1 ? [a] : a.split(' ');
+        if (parts.length !== gaps) return [];
+        var out = [text].concat(text.match(/[^.?!…]+/g).filter(function (s) { return s.split('___').length - 1 === gaps; }))
+            .map(function (s) { var i = 0; return s.replace(/___/g, function () { return parts[i++]; }); });
+        // she has already… → she's already…
+        return out.concat(out.map(function (s) { return s.replace(/(\w) has /, "$1's "); }));
+    }
+    function isAccepted(q, val) {
+        var v = norm(val);
+        return q.a.some(function (a) {
+            return [a].concat(fullSentences(q, a)).some(function (s) { return norm(s) === v; });
+        });
+    }
     function answerText(q) {
         if (q.type === 'type') {
             var a = q.a[0];
@@ -1181,7 +1199,7 @@
         if (input.disabled) return;
         var val = input.value;
         if (!val.trim()) { input.focus(); return; }
-        var ok = q.a.some(function (a) { return norm(a) === norm(val); });
+        var ok = isAccepted(q, val);
         input.disabled = true;
         input.classList.add(ok ? 'correct' : 'wrong');
         document.getElementById('check-btn').classList.add('hidden');
