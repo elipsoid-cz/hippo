@@ -111,6 +111,9 @@
         .feedback .answer-row { margin-top: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .feedback .label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; }
         .feedback .answer { font-weight: 700; color: #14532d; background: #fff; padding: 3px 12px; border-radius: 8px; }
+        .feedback .diff { background: #fff; padding: 3px 12px; border-radius: 8px; color: #1e293b; overflow-wrap: anywhere; min-width: 0; }
+        .feedback .diff del { color: #b91c1c; text-decoration-thickness: 2px; }
+        .feedback .diff ins { color: #14532d; background: #bbf7d0; font-weight: 700; padding: 1px 6px; border-radius: 6px; text-decoration: none; }
         .feedback .tip { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.1); color: #1e293b; }
         .feedback .tip .label { display: block; margin-bottom: 2px; }
         .next-row { margin-top: 16px; text-align: right; }
@@ -567,6 +570,72 @@
             return [a].concat(fullSentences(q, a)).some(function (s) { return norm(s) === v; });
         });
     }
+    // Slova odpovědi i s normalizovanými tvary: "didn't" → ['did', 'not']
+    function wordTokens(s) {
+        var ws = String(s).replace(/[’‘`´]/g, "'").replace(/[.?!,…]+/g, ' ').trim().split(/\s+/);
+        return ws.map(function (w, i) {
+            if (i + 1 === ws.length) return { raw: w, toks: norm(w).split(' ') };
+            // s následujícím slovem, protože "she's been" → "she has been"
+            var both = norm(w + ' ' + ws[i + 1]).split(' ');
+            return { raw: w, toks: both.slice(0, both.length - norm(ws[i + 1]).split(' ').length) };
+        });
+    }
+    function flatTokens(words) {
+        var out = [];
+        words.forEach(function (w, i) {
+            w.toks.forEach(function (t) { out.push({ t: t, w: i, show: w.toks.length === 1 ? w.raw : t }); });
+        });
+        return out;
+    }
+    // Nejdelší společná posloupnost slov → pole dvojic [index v u, index v t]
+    function commonWords(u, t) {
+        var L = [], i, j, pairs = [];
+        for (i = u.length; i >= 0; i--) {
+            L[i] = [];
+            for (j = t.length; j >= 0; j--) {
+                L[i][j] = i === u.length || j === t.length ? 0 :
+                    u[i].t === t[j].t ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+            }
+        }
+        for (i = 0, j = 0; i < u.length && j < t.length;) {
+            if (u[i].t === t[j].t) pairs.push([i++, j++]);
+            else if (L[i + 1][j] >= L[i][j + 1]) i++;
+            else j++;
+        }
+        return pairs;
+    }
+    // Odpověď žáka s vyznačením: <del> = slovo navíc nebo špatně, <ins> = slovo, které chybí.
+    // Porovnává s nejbližší uznávanou odpovědí; když se skoro nic neshoduje, vrací ''.
+    function answerDiff(q, val) {
+        var words = wordTokens(val), u = flatTokens(words), best = null;
+        q.a.forEach(function (a) {
+            [a].concat(fullSentences(q, a)).forEach(function (s) {
+                var t = flatTokens(wordTokens(s)), pairs = commonWords(u, t);
+                var cost = u.length + t.length - 2 * pairs.length;
+                if (!best || cost < best.cost) best = { t: t, pairs: pairs, cost: cost };
+            });
+        });
+        if (best.pairs.length * 2 < Math.max(u.length, best.t.length)) return '';
+        var hits = words.map(function () { return 0; });
+        best.pairs.forEach(function (p) { hits[u[p[0]].w]++; });
+        var whole = function (wi) { return hits[wi] === words[wi].toks.length; };
+        var kept = best.pairs.filter(function (p) { return whole(u[p[0]].w); });
+        var html = [], j = 0;
+        function insertTo(end) {
+            var miss = best.t.slice(j, end).map(function (x) { return x.show === 'i' ? 'I' : x.show; });
+            if (miss.length) html.push('<ins>' + esc(miss.join(' ')) + '</ins>');
+            j = end;
+        }
+        words.forEach(function (w, wi) {
+            if (!whole(wi)) { html.push('<del>' + esc(w.raw) + '</del>'); return; }
+            var mine = kept.filter(function (p) { return u[p[0]].w === wi; });
+            insertTo(mine[0][1]);
+            html.push(esc(w.raw));
+            j = mine[mine.length - 1][1] + 1;
+        });
+        insertTo(best.t.length);
+        return html.join(' ');
+    }
     function answerText(q) {
         if (q.type === 'type') {
             var a = q.a[0];
@@ -792,9 +861,11 @@
         save(MISTAKES_KEY, mistakes);
         if (ok && !done[q.id]) { done[q.id] = true; save(DONE_KEY, Object.keys(done)); }
 
+        var diff = !ok && q.type === 'type' ? answerDiff(q, given) : '';
         var fb = document.getElementById('q-feedback');
         fb.innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'bad') + '">' +
             '<div class="verdict"><span class="mark">' + (ok ? '✓' : '✕') + '</span>' + (ok ? 'Correct!' : 'Not quite') + '</div>' +
+            (diff ? '<div class="answer-row"><span class="label">Your answer</span><span class="diff">' + diff + '</span></div>' : '') +
             (ok ? '' : '<div class="answer-row"><span class="label">Correct answer</span><span class="answer">' + esc(answerText(q)) + '</span></div>') +
             '<div class="tip"><span class="label">Why</span>' + q.tip + '</div></div>';
         var nextRow = document.getElementById('next-row');
