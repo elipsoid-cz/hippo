@@ -216,7 +216,24 @@
         .two-cols .col ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
         .two-cols .col li { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 3px 10px; }
 
+        /* Hroší jezírko */
+        .card.pond-card { padding: 0; overflow: hidden; }
+        .pond { position: relative; height: 380px; background: linear-gradient(#d9f0ff, #f3fbff 62%, #fff); }
+        .pond canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+        .pond-tag { position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(44,62,80,0.25); font-size: 15px; line-height: 1; cursor: pointer; }
+        .pond-tag:hover, .pond-tag:focus-visible { outline: 3px solid var(--accent); }
+        .pond-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; min-height: 68px; padding: 8px 18px 16px; text-align: center; }
+        .pond-info small { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+        .pond-info button { border: none; border-radius: 18px; padding: 8px 16px; font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; background: var(--accent); color: white; }
+        .pond-info button.fix { background: #e0f2fe; color: #075985; }
+        .grow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 16px; }
+        .grow-item { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 14px; background: #f0fdf4; }
+        .grow-item img { width: 55px; height: 65px; }
+        .grow-item small { display: block; color: var(--muted); }
+
         @media (max-width: 520px) {
+            .pond { height: 240px; }
+            .pond-tag { width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 12px; }
             h1 { font-size: 1.7rem; }
             .question { font-size: 1.2rem; }
             .options { grid-template-columns: 1fr; }
@@ -244,6 +261,12 @@
 
     <!-- MENU -->
     <div id="menu">
+        <!-- Jezírko: každé téma je kytka, kreslí ../shared/pond/pond.js (bez WebGL se karta schová) -->
+        <div class="card pond-card" id="pond-card">
+            <div class="pond" id="pond"></div>
+            <div class="pond-info" id="pond-info" aria-live="polite">Loading the pond…</div>
+        </div>
+
         <!-- 1 · Learn: materiály ke čtení, ne procvičování -->
         <div class="card">
             <h2 class="step"><span class="num">1</span> Learn</h2>
@@ -440,6 +463,7 @@
     <div id="results" class="card hidden">
         <div class="big-score" id="r-score"></div>
         <div class="grade" id="r-grade"></div>
+        <div class="grow hidden" id="r-grow"></div>
         <div class="sec-scores" id="r-sections"></div>
         <div class="review" id="r-review"></div>
         <div class="actions">
@@ -1160,7 +1184,101 @@
     function mistakesIn(s) { return mistakes.filter(function (id) { return BY_ID[id].s === s && !BY_ID[id].drill; }); }
     function startMistakes(ids) { start('MISTAKES', shuffle(ids.map(function (id) { return BY_ID[id]; }))); }
 
+    // ── Hroší jezírko ───────────────────────────────────────────────
+    // Kytka roste podle procvičených otázek, rozkvete od 80 % bez chyb a pak už nezvadne:
+    // nová chyba přidá jen kapku. Extra a Quick drills se nepočítají.
+    var POND = [
+        { s: 'W', color: '#ff7fa8', petals: 8 },
+        { s: 'B', color: '#ffb13d', petals: 6 },
+        { s: 'C', color: '#a98bf5', petals: 7, double: true },
+        { s: 'E', color: '#ff6f61', petals: 5 },
+        { s: 'D', color: '#5fb4ff', petals: 6, double: true },
+        { s: 'F', color: '#ff9a62', petals: 9 },
+        { s: 'H', color: '#ffa9d2', petals: 5 },
+        { s: 'G', color: '#8d7bff', petals: 8, double: true }
+    ];
+    var STAGES = ['seed', 'sprout', 'leaves', 'bud', 'flower'];
+    var BLOOM = 0.8, COOL_PCT = 90;
+    var BLOOMED_KEY = 'hippo-test-pololetka-bloomed';
+    var bloomed = load(BLOOMED_KEY, []);
+    var pond = null;
+    POND.forEach(function (t) { t.icon = SECTIONS[t.s].icon; t.name = SECTIONS[t.s].name; });
+
+    function pondState() {
+        var stages = POND.map(function (t) {
+            var c = doneCount([t.s]), p = c.n / c.total;
+            if (bloomed.indexOf(t.s) === -1 && p >= BLOOM && !mistakesIn(t.s).length) {
+                bloomed.push(t.s);
+                save(BLOOMED_KEY, bloomed);
+            }
+            return bloomed.indexOf(t.s) !== -1 ? 4 : p >= 0.6 ? 3 : p >= 0.3 ? 2 : p > 0 ? 1 : 0;
+        });
+        var bloom = stages.filter(function (st) { return st === 4; }).length;
+        return {
+            stages: stages,
+            drops: POND.map(function (t) { return mistakesIn(t.s).length > 0; }),
+            bloom: bloom,
+            cool: bloom === POND.length && best.FULL >= COOL_PCT // odměna: brýle, bunda a let
+        };
+    }
+    function count(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+    var pondInfo = document.getElementById('pond-info');
+    function pondButton(cls, text, onClick) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = cls; b.textContent = text;
+        b.addEventListener('click', onClick);
+        pondInfo.appendChild(b);
+    }
+    function renderPond() {
+        if (!pond) return;
+        var st = pondState();
+        pond.update(st);
+        pondInfo.innerHTML = '<div><b>🌸 ' + st.bloom + ' / ' + POND.length + ' flowers in bloom</b><small>' +
+            (st.cool ? 'HippoBee can fly! You are ready for the test. 😎' :
+                st.bloom === POND.length ? 'Now get ' + COOL_PCT + '\u00a0% in the full test and HippoBee will fly!' :
+                    'Tap a plant to see what it needs.') + '</small></div>';
+    }
+    function pondSelect(i) {
+        var s = POND[i].s, c = doneCount([s]), m = mistakesIn(s);
+        var need = Math.ceil(c.total * BLOOM - 1e-9) - c.n;
+        var todo = [];
+        if (bloomed.indexOf(s) === -1) {
+            if (need > 0) todo.push(need + ' more to bloom');
+            if (m.length) todo.push('💧 fix ' + count(m.length, 'mistake'));
+        } else todo.push(m.length ? '💧 ' + count(m.length, 'mistake') + ' to fix' : 'in bloom');
+        pondInfo.innerHTML = '<div><b>' + POND[i].icon + ' ' + POND[i].name + '</b><small>' +
+            [c.n + ' / ' + c.total + ' practised'].concat(todo).join(' · ') + '</small></div>';
+        pondButton('', 'Practise', function () { start(s, pick(s, 12)); });
+        if (m.length) pondButton('fix', 'Fix ' + count(m.length, 'mistake'), function () { startMistakes(m); });
+    }
+    // Co během kola povyrostlo (na stránce s výsledky)
+    function renderGrowth(before) {
+        var el = document.getElementById('r-grow');
+        var after = pondState(), html = '';
+        if (pond) POND.forEach(function (t, i) {
+            if (after.stages[i] <= before.stages[i]) return;
+            html += '<div class="grow-item"><img alt="" src="' + pond.portrait(i, before.stages[i]) + '">→<img alt="" src="' + pond.portrait(i, after.stages[i]) + '">' +
+                '<div><b>' + t.name + '</b><small>' + STAGES[before.stages[i]] + ' → ' + STAGES[after.stages[i]] + '</small></div></div>';
+        });
+        if (pond && after.cool && !before.cool) html += '<div class="grow-item"><div><b>😎 HippoBee can fly!</b><small>Go to the menu and look at the pond.</small></div></div>';
+        el.innerHTML = html;
+        el.classList.toggle('hidden', !html);
+    }
+    import('../shared/pond/pond.js').then(function (m) {
+        pond = m.createPond(document.getElementById('pond'), {
+            topics: POND,
+            onSelect: pondSelect,
+            onDrop: function (i) { startMistakes(mistakesIn(POND[i].s)); }
+        });
+        renderPond();
+    }).catch(function (err) {
+        console.error('[Hippo]', err);
+        pond = null;
+        document.getElementById('pond-card').classList.add('hidden');
+    });
+
     function renderMenu() {
+        renderPond();
         var all = Object.keys(SECTIONS);
         var total = doneCount(all);
 
@@ -1236,7 +1354,7 @@
     var state = null;
 
     function start(mode, questions) {
-        state = { mode: mode, qs: questions, i: 0, answers: [] };
+        state = { mode: mode, qs: questions, i: 0, answers: [], pond: pondState() };
         show(quizEl);
         renderQuestion();
     }
@@ -1384,6 +1502,8 @@
             pct >= 75 ? '👍 Very good! (' + pct + ' %)' :
             pct >= 50 ? '💪 Good, keep practising! (' + pct + ' %)' :
             '📚 Read the rules and try again. (' + pct + ' %)';
+
+        renderGrowth(state.pond);
 
         var per = {};
         state.answers.forEach(function (a) {
