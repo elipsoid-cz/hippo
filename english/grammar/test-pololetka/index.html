@@ -133,6 +133,16 @@
         .type-input:focus { outline: none; border-color: var(--accent); }
         .type-input.correct { border-color: var(--success); background: #d1fae5; }
         .type-input.wrong { border-color: var(--error); background: #fee2e2; }
+        /* políčka přímo ve větě (otázky s více mezerami) */
+        .gap-input {
+            width: 132px; max-width: 100%; margin: 2px; padding: 5px 8px; font: inherit; font-size: 1.3rem; text-align: center;
+            color: var(--accent); background: #faf5ff; border: 2px solid #d8b4fe; border-radius: 10px;
+        }
+        .gap-input:focus { outline: none; border-color: var(--accent); background: #fff; }
+        .gap-input:disabled { opacity: 1; }
+        .gap-input.correct { border-color: var(--success); background: #d1fae5; color: #14532d; -webkit-text-fill-color: #14532d; }
+        .gap-input.wrong { border-color: var(--error); background: #fee2e2; color: #b91c1c; -webkit-text-fill-color: #b91c1c; }
+        .type-row.gaps { justify-content: flex-end; }
         .btn {
             padding: 14px 22px; border: none; border-radius: 14px; font: inherit; font-weight: 700;
             font-size: 1.05rem; cursor: pointer; background: var(--accent); color: white;
@@ -702,7 +712,7 @@
         { id: 'f6', s: 'F', type: 'type', instr: PC, q: 'You <span class="blank">___</span> (sit) next to Tom.', a: ['were sitting'], tip: 'you → were. sit → si<b>tt</b>ing → <b>were sitting</b>' },
         { id: 'f7', s: 'F', type: 'type', instr: PC, q: 'She <span class="blank">___</span> (not / sleep) at midnight.', a: ['was not sleeping'], tip: 'Negative: <b>wasn\'t sleeping</b>' },
         { id: 'f8', s: 'F', type: 'type', instr: PC, q: 'You <span class="blank">___</span> (not / listen) to me!', a: ['were not listening'], tip: 'you → <b>weren\'t listening</b>' },
-        { id: 'f9', s: 'F', type: 'type', instr: 'Fill in the past continuous. Write both missing words.', q: 'What <span class="blank">___</span> you <span class="blank">___</span> (do) at 8 o\'clock?', a: ['were doing', 'were you doing'], tip: 'What <b>were</b> you <b>doing</b>…?' },
+        { id: 'f9', s: 'F', type: 'type', instr: PC, q: 'What <span class="blank">___</span> you <span class="blank">___</span> (do) at 8 o\'clock?', a: ['were doing'], tip: 'What <b>were</b> you <b>doing</b>…?' },
         // přeměna vět
         { id: 'f10', s: 'F', type: 'type', instr: 'Make it negative.', q: 'He was playing tennis.', a: ['he was not playing tennis'], tip: '<b>He wasn\'t playing tennis.</b> was + not' },
         { id: 'f11', s: 'F', type: 'type', instr: 'Make it negative.', q: 'They were watching TV.', a: ['they were not watching tv'], tip: '<b>They weren\'t watching TV.</b> were + not' },
@@ -919,6 +929,18 @@
         return q.a.some(function (a) {
             return [a].concat(fullSentences(q, a)).some(function (s) { return norm(s) === v; });
         });
+    }
+    // Dvě a více mezer → políčka přímo ve větě. Odpověď má pro každou mezeru jedno slovo.
+    function gapCount(q) { return q.type === 'type' ? q.q.split('___').length - 1 : 0; }
+    function checkGapValues(q, vals) {
+        var best = [], bestHits = -1;
+        q.a.forEach(function (a) {
+            var parts = a.split(' ');
+            var oks = vals.map(function (v, i) { return parts.length === vals.length && norm(v) === norm(parts[i]); });
+            var hits = oks.filter(Boolean).length;
+            if (hits > bestHits) { best = oks; bestHits = hits; }
+        });
+        return best;
     }
     // Slova odpovědi i s normalizovanými tvary: "didn't" → ['did', 'not']
     function wordTokens(s) {
@@ -1234,7 +1256,9 @@
 
         var box = document.getElementById('q-answer');
         box.innerHTML = '';
-        if (q.type === 'type') {
+        if (gapCount(q) > 1) {
+            renderGaps(q, box);
+        } else if (q.type === 'type') {
             box.innerHTML = '<div class="type-row"><input class="type-input" id="type-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type your answer…"><button class="btn" id="check-btn">Check</button></div>';
             var input = document.getElementById('type-input');
             input.focus();
@@ -1251,6 +1275,49 @@
             });
             box.appendChild(wrap);
         }
+    }
+
+    function gapInputs() { return Array.prototype.slice.call(document.querySelectorAll('#q-text .gap-input')); }
+
+    function renderGaps(q, box) {
+        var blanks = document.querySelectorAll('#q-text .blank');
+        blanks.forEach(function (b, i) {
+            var inp = document.createElement('input');
+            inp.className = 'gap-input';
+            ['autocomplete', 'autocapitalize', 'autocorrect'].forEach(function (n) { inp.setAttribute(n, 'off'); });
+            inp.spellcheck = false;
+            inp.setAttribute('aria-label', 'Missing word ' + (i + 1) + ' of ' + blanks.length);
+            b.replaceWith(inp);
+        });
+        var inputs = gapInputs();
+        // mezerník (nebo vložená dvě slova) → další políčko; přes input, protože mobilní klávesnice neposílají keydown spolehlivě
+        inputs.slice(0, -1).forEach(function (inp, i) {
+            inp.addEventListener('input', function () {
+                var m = inp.value.match(/^\s*(\S+)\s+(.*)$/), nextInp = inputs[i + 1];
+                if (!m || (m[2] && nextInp.value)) return;
+                inp.value = m[1];
+                if (m[2]) nextInp.value = m[2];
+                nextInp.focus();
+            });
+        });
+        box.innerHTML = '<div class="type-row gaps"><button class="btn" id="check-btn">Check</button></div>';
+        document.getElementById('check-btn').addEventListener('click', function () { checkGaps(q); });
+        inputs[0].focus();
+    }
+
+    function checkGaps(q) {
+        var inputs = gapInputs();
+        if (inputs[0].disabled) return;
+        var empty = inputs.filter(function (inp) { return !inp.value.trim(); })[0];
+        if (empty) { empty.focus(); return; }
+        var vals = inputs.map(function (inp) { return inp.value.trim(); });
+        var oks = checkGapValues(q, vals);
+        inputs.forEach(function (inp, i) {
+            inp.disabled = true;
+            inp.classList.add(oks[i] ? 'correct' : 'wrong');
+        });
+        document.getElementById('check-btn').classList.add('hidden');
+        finish(q, oks.every(Boolean), vals.join(' '));
     }
 
     function checkChoice(q, idx) {
@@ -1361,9 +1428,10 @@
             if (nextVisible) { next(); return; }
             var input = document.getElementById('type-input');
             if (input) checkTyped(state.qs[state.i], input);
+            else if (gapInputs().length) checkGaps(state.qs[state.i]);
             return;
         }
-        if (nextVisible || document.getElementById('type-input')) return;
+        if (nextVisible || state.qs[state.i].type === 'type') return;
         var map = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
         var idx = map[e.key.toLowerCase()];
         var q = state.qs[state.i];
