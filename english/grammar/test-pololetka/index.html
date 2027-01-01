@@ -217,15 +217,19 @@
         .two-cols .col li { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 3px 10px; }
 
         /* Hroší jezírko */
-        .card.pond-card { padding: 0; overflow: hidden; }
-        .pond { position: relative; height: 380px; background: linear-gradient(#d9f0ff, #f3fbff 62%, #fff); }
+        /* tmavá = večer a noc, .pond-day přidává pond.js podle výšky slunce */
+        .card.pond-card { padding: 0; overflow: hidden; background: #1a1733; color: #f3f0ff; }
+        .card.pond-card.pond-day { background: #eef5f7; color: var(--secondary); }
+        .pond { position: relative; height: 380px; }
         .pond canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
-        .pond-tag { position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(44,62,80,0.25); font-size: 15px; line-height: 1; cursor: pointer; }
-        .pond-tag:hover, .pond-tag:focus-visible { outline: 3px solid var(--accent); }
+        .pond-tag { position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 0; border: 1px solid rgba(255,255,255,0.35); border-radius: 50%; background: rgba(26,23,51,0.78); font-size: 13px; line-height: 1; cursor: pointer; }
+        .pond-tag:hover, .pond-tag:focus-visible { outline: 2px solid var(--primary); }
         .pond-info { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; min-height: 68px; padding: 8px 18px 16px; text-align: center; }
-        .pond-info small { display: block; color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
-        .pond-info button { border: none; border-radius: 18px; padding: 8px 16px; font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; background: var(--accent); color: white; }
-        .pond-info button.fix { background: #e0f2fe; color: #075985; }
+        .pond-info small { display: block; color: #b9b2dc; font-size: 0.88rem; margin-top: 2px; }
+        .pond-info button { border: none; border-radius: 18px; padding: 8px 16px; font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; background: #ffc02e; color: #241b3d; }
+        .pond-info button.fix { background: rgba(255,255,255,0.14); color: white; }
+        .pond-day .pond-info small { color: #566b7b; }
+        .pond-day .pond-info button.fix { background: #d5e5ec; color: var(--secondary); }
         .grow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 16px; }
         .grow-item { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 14px; background: #f0fdf4; }
         .grow-item img { width: 55px; height: 65px; }
@@ -233,7 +237,7 @@
 
         @media (max-width: 520px) {
             .pond { height: 240px; }
-            .pond-tag { width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 12px; }
+            .pond-tag { width: 23px; height: 23px; margin: -11.5px 0 0 -11.5px; font-size: 11px; }
             h1 { font-size: 1.7rem; }
             .question { font-size: 1.2rem; }
             .options { grid-template-columns: 1fr; }
@@ -1188,14 +1192,14 @@
     // Kytka roste podle procvičených otázek, rozkvete od 80 % bez chyb a pak už nezvadne:
     // nová chyba přidá jen kapku. Extra a Quick drills se nepočítají.
     var POND = [
-        { s: 'W', color: '#ff7fa8', petals: 8 },
-        { s: 'B', color: '#ffb13d', petals: 6 },
-        { s: 'C', color: '#a98bf5', petals: 7, double: true },
-        { s: 'E', color: '#ff6f61', petals: 5 },
-        { s: 'D', color: '#5fb4ff', petals: 6, double: true },
-        { s: 'F', color: '#ff9a62', petals: 9 },
-        { s: 'H', color: '#ffa9d2', petals: 5 },
-        { s: 'G', color: '#8d7bff', petals: 8, double: true }
+        { s: 'W', color: '#e8557f' },
+        { s: 'B', color: '#f08a2c' },
+        { s: 'C', color: '#9a7bea' },
+        { s: 'E', color: '#e0483e' },
+        { s: 'D', color: '#7fb6f2' },
+        { s: 'F', color: '#f2b63c' },
+        { s: 'H', color: '#ef86bd' },
+        { s: 'G', color: '#6f74f0' }
     ];
     var STAGES = ['seed', 'sprout', 'leaves', 'bud', 'flower'];
     var BLOOM = 0.8, COOL_PCT = 90;
@@ -1251,6 +1255,26 @@
         pondButton('', 'Practise', function () { start(s, pick(s, 12)); });
         if (m.length) pondButton('fix', 'Fix ' + count(m.length, 'mistake'), function () { startMistakes(m); });
     }
+    // Kdo moc dlouho kliká na hrocha, dostane hlášku. Každá je příklad na jedno téma a tlačítko ho spustí.
+    var NAGS = [
+        ['E', 'You have been clicking me for ages!'],
+        ['F', 'I was sleeping when you clicked me.'],
+        ['W', 'Nobody passes a test by clicking a hippo.'],
+        ['B', 'I didn\'t ask for this. Did you practise today?'],
+        ['C', 'You have clicked me {n} times. I have counted.'],
+        ['H', 'It\'s half past stop-clicking-me.']
+    ];
+    var NAG_FIRST = 6, NAG_EVERY = 5;
+    var hippoClicks = 0;
+    function pondHippo() {
+        hippoClicks++;
+        var k = (hippoClicks - NAG_FIRST) / NAG_EVERY;
+        if (k < 0 || k % 1) return;
+        var nag = NAGS[k % NAGS.length];
+        pondInfo.innerHTML = '<div><b>🦛 “' + nag[1].replace('{n}', hippoClicks) + '”</b><small>How about some ' + SECTIONS[nag[0]].name + '?</small></div>';
+        pondButton('', 'OK, let\'s practise', function () { start(nag[0], pick(nag[0], 12)); });
+        pondButton('fix', '🏆 Take the full test', startFull);
+    }
     // Co během kola povyrostlo (na stránce s výsledky)
     function renderGrowth(before) {
         var el = document.getElementById('r-grow');
@@ -1268,7 +1292,8 @@
         pond = m.createPond(document.getElementById('pond'), {
             topics: POND,
             onSelect: pondSelect,
-            onDrop: function (i) { startMistakes(mistakesIn(POND[i].s)); }
+            onDrop: function (i) { startMistakes(mistakesIn(POND[i].s)); },
+            onHippo: pondHippo
         });
         renderPond();
     }).catch(function (err) {
@@ -1354,6 +1379,7 @@
     var state = null;
 
     function start(mode, questions) {
+        hippoClicks = 0;
         state = { mode: mode, qs: questions, i: 0, answers: [], pond: pondState() };
         show(quizEl);
         renderQuestion();
